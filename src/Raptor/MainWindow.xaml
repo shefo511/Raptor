@@ -1,0 +1,32 @@
+<Window x:Class="Raptor.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Raptor">
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FF111722" Offset="0"/>
+                <GradientStop Color="#FF1A2030" Offset="0.55"/>
+                <GradientStop Color="#FF111827" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+        <NavigationView x:Name="RootNavigation" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed" IsSettingsVisible="False" IsPaneToggleButtonVisible="True" SelectionChanged="RootNavigation_SelectionChanged" Background="Transparent" PaneBackground="#661C2432" OpenPaneLength="264" CompactPaneLength="68">
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="Overview" Tag="overview"><NavigationViewItem.Icon><SymbolIcon Symbol="Home"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItemSeparator/>
+                <NavigationViewItemHeader Content="WORKSPACE"/>
+                <NavigationViewItem Content="Feature 1" Tag="feature1"><NavigationViewItem.Icon><SymbolIcon Symbol="Leaf"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="Feature 2" Tag="feature2"><NavigationViewItem.Icon><SymbolIcon Symbol="SpeedHigh"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="Feature 3" Tag="feature3"><NavigationViewItem.Icon><SymbolIcon Symbol="Shield"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="Feature 4" Tag="feature4"><NavigationViewItem.Icon><SymbolIcon Symbol="Apps"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItemSeparator/>
+                <NavigationViewItem Content="Settings" Tag="settings"><NavigationViewItem.Icon><SymbolIcon Symbol="Setting"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="About Raptor" Tag="about"><NavigationViewItem.Icon><SymbolIcon Symbol="Info"/></NavigationViewItem.Icon></NavigationViewItem>
+            </NavigationView.MenuItems>
+            <NavigationView.Header>
+                <Grid Padding="24,16,24,10"><StackPanel Spacing="2">
+                    <TextBlock Text="RAPTOR" FontSize="11" CharacterSpacing="260" FontWeight="SemiBold" Foreground="#FF9EABC1"/>
+                    <TextBlock Text="by Shefo Apps" FontSize="11" Foreground="#FF778398"/>
+                </StackPanel></Grid>
+            </NavigationView.Header>
+            <NavigationView.Content><Frame x:Name="ContentFrame" IsNavigationStackEnabled="False"/></NavigationView.Content>
+        </NavigationView>
+    </Grid>
+</Window>
