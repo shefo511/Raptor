@@ -9,16 +9,16 @@
         </Grid.Background>
         <NavigationView x:Name="RootNavigation" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed" IsSettingsVisible="False" IsPaneToggleButtonVisible="True" SelectionChanged="RootNavigation_SelectionChanged" Background="Transparent" PaneBackground="#661C2432" OpenPaneLength="264" CompactPaneLength="68">
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="Overview" Tag="overview"><NavigationViewItem.Icon><SymbolIcon Symbol="Home"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="Overview" Tag="overview"><NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;"/></NavigationViewItem.Icon></NavigationViewItem>
                 <NavigationViewItemSeparator/>
                 <NavigationViewItemHeader Content="WORKSPACE"/>
-                <NavigationViewItem Content="Feature 1" Tag="feature1"><NavigationViewItem.Icon><SymbolIcon Symbol="Leaf"/></NavigationViewItem.Icon></NavigationViewItem>
-                <NavigationViewItem Content="Feature 2" Tag="feature2"><NavigationViewItem.Icon><SymbolIcon Symbol="SpeedHigh"/></NavigationViewItem.Icon></NavigationViewItem>
-                <NavigationViewItem Content="Feature 3" Tag="feature3"><NavigationViewItem.Icon><SymbolIcon Symbol="Shield"/></NavigationViewItem.Icon></NavigationViewItem>
-                <NavigationViewItem Content="Feature 4" Tag="feature4"><NavigationViewItem.Icon><SymbolIcon Symbol="Apps"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="Feature 1" Tag="feature1"><NavigationViewItem.Icon><FontIcon Glyph="&#xE7C1;"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="Feature 2" Tag="feature2"><NavigationViewItem.Icon><FontIcon Glyph="&#xE9D9;"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="Feature 3" Tag="feature3"><NavigationViewItem.Icon><FontIcon Glyph="&#xE72E;"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="Feature 4" Tag="feature4"><NavigationViewItem.Icon><FontIcon Glyph="&#xE71D;"/></NavigationViewItem.Icon></NavigationViewItem>
                 <NavigationViewItemSeparator/>
-                <NavigationViewItem Content="Settings" Tag="settings"><NavigationViewItem.Icon><SymbolIcon Symbol="Setting"/></NavigationViewItem.Icon></NavigationViewItem>
-                <NavigationViewItem Content="About Raptor" Tag="about"><NavigationViewItem.Icon><SymbolIcon Symbol="Info"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="Settings" Tag="settings"><NavigationViewItem.Icon><FontIcon Glyph="&#xE713;"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="About Raptor" Tag="about"><NavigationViewItem.Icon><FontIcon Glyph="&#xE946;"/></NavigationViewItem.Icon></NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.Header>
                 <Grid Padding="24,16,24,10"><StackPanel Spacing="2">
