@@ -22,6 +22,7 @@ public sealed partial class MainWindow : Window
         var page = tag switch
         {
             "overview" => typeof(OverviewPage),
+            "feature1" => typeof(StorageHunterPage),
             "settings" => typeof(SettingsPage),
             _ => typeof(PlaceholderPage)
         };
