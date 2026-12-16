@@ -31,6 +31,20 @@ public sealed class StorageEntry
 }
 
 public sealed record StorageDrive(string Root, string Label, long AvailableBytes);
+public sealed class CleanupResult
+{
+    public long RemovedBytes { get; internal set; }
+    public int SkippedItems { get; internal set; }
+    public List<string> FailureSamples { get; } = [];
+    internal void Skip(string path, Exception? error = null) { SkippedItems++; if (FailureSamples.Count < 5) FailureSamples.Add(error is null ? path : $"{path}: {error.Message}"); }
+}
+internal sealed class CleanupAccumulator
+{
+    public long RemovedBytes;
+    public int SkippedItems;
+    public List<string> FailureSamples { get; } = [];
+    public void Skip(string path, Exception? error = null) { SkippedItems++; if (FailureSamples.Count < 5) FailureSamples.Add(error is null ? path : $"{path}: {error.Message}"); }
+}
 
 public sealed class StorageHunterService
 {
@@ -115,7 +129,7 @@ public sealed class StorageHunterService
                     results.Add(new StorageEntry { Name = "Windows Update download cache", Description = "Stops Windows Update services temporarily, clears downloaded update payloads, then restores services.", Path = updateCache, Category = "Windows Update", SizeBytes = size, CanClean = true, IsWindowsUpdateCache = true, Risk = "Safe cleanup · downloaded payloads only" });
             }
 
-            foreach (var fileName in new[] { "hiberfil.sys", "pagefile.sys", "swapfile.sys", "MEMORY.DMP" })
+            foreach (var fileName in new[] { "hiberfil.sys", "MEMORY.DMP" })
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var path = Path.Combine(SystemDrive, fileName);
@@ -123,7 +137,7 @@ public sealed class StorageHunterService
                 {
                     var info = new FileInfo(path);
                     if (info.Exists)
-                        results.Add(new StorageEntry { Name = fileName, Description = fileName == "hiberfil.sys" ? "Hibernate / Fast Startup system file" : "Windows-managed system file · analysis only", Path = path, Category = "System storage", SizeBytes = info.Length, Risk = "Analysis only" });
+                        results.Add(new StorageEntry { Name = fileName, Description = fileName == "hiberfil.sys" ? "Hibernate / Fast Startup system file" : "Windows crash dump · review before removal", Path = path, Category = "System storage", SizeBytes = info.Length, Risk = "Analysis only" });
                 }
                 catch { }
             }
@@ -230,72 +244,84 @@ public sealed class StorageHunterService
         return await SHA256.HashDataAsync(stream, token);
     }
 
-    public async Task<long> CleanSelectedAsync(IEnumerable<StorageEntry> entries, IProgress<string>? progress = null, CancellationToken cancellationToken = default)
+    public async Task<CleanupResult> CleanSelectedAsync(IEnumerable<StorageEntry> entries, IProgress<string>? progress = null, CancellationToken cancellationToken = default)
     {
-        long freed = 0;
+        var result = new CleanupResult();
         foreach (var entry in entries.Where(e => e.CanClean))
         {
             cancellationToken.ThrowIfCancellationRequested();
             progress?.Report($"Cleaning {entry.Name}…");
-            if (entry.IsRecycleBin)
+            try
             {
-                await EmptyRecycleBinAsync();
-                freed += entry.SizeBytes;
-                continue;
+                if (entry.IsRecycleBin) { await EmptyRecycleBinAsync(); result.RemovedBytes += entry.SizeBytes; continue; }
+                if (entry.IsWindowsUpdateCache) { result.RemovedBytes += await WindowsUpdateCacheCleaner.CleanAsync(entry.Path, cancellationToken); continue; }
+                if (!IsOnSystemDrive(entry.Path) || !Directory.Exists(entry.Path) || IsReparsePoint(entry.Path)) { result.Skip(entry.Path); continue; }
+                var item = await Task.Run(() => CleanDirectoryContents(entry.Path, cancellationToken), cancellationToken);
+                result.RemovedBytes += item.RemovedBytes;
+                result.SkippedItems += item.SkippedItems;
+                foreach (var sample in item.FailureSamples) if (result.FailureSamples.Count < 5) result.FailureSamples.Add(sample);
             }
-            if (entry.IsWindowsUpdateCache)
-            {
-                freed += await WindowsUpdateCacheCleaner.CleanAsync(entry.Path, cancellationToken);
-                continue;
-            }
-            if (!IsOnSystemDrive(entry.Path) || !Directory.Exists(entry.Path)) continue;
-            freed += await Task.Run(() => CleanDirectoryContents(entry.Path, cancellationToken), cancellationToken);
+            catch (Exception ex) when (ex is not OperationCanceledException) { result.Skip(entry.Path, ex); }
         }
-        return freed;
+        return result;
     }
 
-    private static long CleanDirectoryContents(string root, CancellationToken token)
-        => DeleteDirectoryContentsSafely(root, token);
-
-    private static long DeleteDirectoryContentsSafely(string directory, CancellationToken token)
+    private static CleanupResult CleanDirectoryContents(string root, CancellationToken token)
     {
-        long removed = 0;
+        var acc = new CleanupAccumulator();
+        DeleteDirectoryContentsSafely(root, token, acc);
+        var result = new CleanupResult { RemovedBytes = acc.RemovedBytes, SkippedItems = acc.SkippedItems };
+        foreach (var sample in acc.FailureSamples) if (result.FailureSamples.Count < 5) result.FailureSamples.Add(sample);
+        return result;
+    }
+
+    private static void DeleteDirectoryContentsSafely(string directory, CancellationToken token, CleanupAccumulator result)
+    {
+        token.ThrowIfCancellationRequested();
         string[] directories;
         try { directories = Directory.GetDirectories(directory); }
-        catch { return 0; }
-
+        catch (Exception ex) { result.Skip(directory, ex); return; }
         foreach (var child in directories)
         {
             token.ThrowIfCancellationRequested();
             try
             {
-                if (IsReparsePoint(child))
-                {
-                    Directory.Delete(child, false);
-                    continue;
-                }
-                removed += DeleteDirectoryContentsSafely(child, token);
+                if (IsReparsePoint(child)) { result.Skip(child); continue; }
+                DeleteDirectoryContentsSafely(child, token, result);
+                var attr = File.GetAttributes(child);
+                if ((attr & FileAttributes.ReadOnly) != 0) File.SetAttributes(child, attr & ~FileAttributes.ReadOnly);
                 Directory.Delete(child, false);
             }
-            catch { /* Locked, protected, or inaccessible content is skipped. */ }
+            catch (Exception ex) { result.Skip(child, ex); }
         }
-
         string[] files;
         try { files = Directory.GetFiles(directory); }
-        catch { return removed; }
+        catch (Exception ex) { result.Skip(directory, ex); return; }
         foreach (var file in files)
         {
             token.ThrowIfCancellationRequested();
-            if (IsReparsePoint(file)) continue;
+            FileAttributes original = 0;
             try
             {
+                original = File.GetAttributes(file);
+                if ((original & FileAttributes.ReparsePoint) != 0) { result.Skip(file); continue; }
                 var length = new FileInfo(file).Length;
-                File.Delete(file);
-                if (!File.Exists(file)) removed += length;
+                if ((original & FileAttributes.ReadOnly) != 0) File.SetAttributes(file, original & ~FileAttributes.ReadOnly);
+                Exception? failure = null;
+                for (var attempt = 0; attempt < 3; attempt++)
+                {
+                    try { File.Delete(file); if (!File.Exists(file)) { result.RemovedBytes += length; failure = null; } else failure = new IOException("Windows did not remove the file."); break; }
+                    catch (IOException ex) when (attempt < 2) { failure = ex; Thread.Sleep(120 * (attempt + 1)); }
+                    catch (Exception ex) { failure = ex; break; }
+                }
+                if (failure is not null)
+                {
+                    if ((original & FileAttributes.ReadOnly) != 0) { try { File.SetAttributes(file, original); } catch { } }
+                    result.Skip(file, failure);
+                }
             }
-            catch { /* Locked or protected content is skipped. */ }
+            catch (Exception ex) { result.Skip(file, ex); }
         }
-        return removed;
     }
 
     public long GetRecycleBinSizeBytes()

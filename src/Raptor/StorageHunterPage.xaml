@@ -91,7 +91,15 @@
                   <Button x:Name="HibernateButton" Grid.Column="1" Content="Disable" VerticalAlignment="Center" Click="Hibernate_Click"/>
                 </Grid>
               </Border>
-              <TextBlock Text="ANALYSIS ONLY" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
+              <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="16">
+                <StackPanel Spacing="9">
+                  <TextBlock Text="Virtual memory" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                  <TextBlock x:Name="VirtualMemoryStatus" Text="Checking pagefile and swapfile configuration…" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                  <TextBlock Text="Pagefile.sys and Swapfile.sys are active Windows-managed memory files. Raptor will never force-delete them. Restoring automatic management is the safe supported option; Windows may require a restart to apply it." FontSize="11" Foreground="{ThemeResource TextTertiaryBrush}" TextWrapping="Wrap"/>
+                  <Button x:Name="VirtualMemoryButton" Content="Use Windows-managed size" HorizontalAlignment="Left" Click="VirtualMemory_Click"/>
+                </StackPanel>
+              </Border>
+              <TextBlock Text="OTHER SYSTEM ITEMS · REVIEW ONLY" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
               <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="8">
                 <ListView x:Name="OptionsList" SelectionMode="None" MaxHeight="360">
                   <ListView.ItemTemplate>
@@ -158,7 +166,7 @@
                 </ListView>
               </Border>
               <Button Content="Clean selected items" HorizontalAlignment="Left" Click="Clean_Click"/>
-              <TextBlock Text="Recycle Bin items are permanently deleted only when selected and confirmed. Locked cache files are skipped." FontSize="11" Foreground="{ThemeResource TextTertiaryBrush}" TextWrapping="Wrap"/>
+              <TextBlock Text="Recycle Bin items are permanently deleted only when selected and confirmed. Read-only attributes are cleared when safe; locked or protected items are reported and skipped, never force-unlocked." FontSize="11" Foreground="{ThemeResource TextTertiaryBrush}" TextWrapping="Wrap"/>
             </StackPanel>
           </TabViewItem>
         </TabView>

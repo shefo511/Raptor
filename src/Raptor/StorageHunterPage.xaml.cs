@@ -24,6 +24,7 @@ public sealed partial class StorageHunterPage : Page
         LoadDrives();
         RefreshHibernateStatus();
         RefreshDriveSummary();
+        _ = RefreshVirtualMemoryStatusAsync();
     }
 
     private void LoadDrives()
@@ -176,8 +177,9 @@ public sealed partial class StorageHunterPage : Page
             StatusText.Text = "Cleaning selected locations…";
             var progress = new Progress<string>(message => StatusText.Text = message);
             var removed = await _service.CleanSelectedAsync(selected, progress);
-            StatusText.Text = $"Cleanup finished. Approximately {StorageEntry.FormatSize(removed)} removed.";
-            await ShowMessageAsync("Cleanup finished", $"Approximately {StorageEntry.FormatSize(removed)} was removed. Files in use or protected by Windows may have been skipped.");
+            StatusText.Text = $"Cleanup finished. {StorageEntry.FormatSize(removed.RemovedBytes)} removed · {removed.SkippedItems} skipped.";
+            var details = removed.FailureSamples.Count == 0 ? "" : "\n\nExamples:\n" + string.Join("\n", removed.FailureSamples);
+            await ShowMessageAsync("Cleanup finished", $"{StorageEntry.FormatSize(removed.RemovedBytes)} removed. {removed.SkippedItems} item(s) could not be removed because they were locked, protected, redirected, or inaccessible.{details}");
             await LoadScanResultsAsync();
         }
         catch (Exception ex)
@@ -185,6 +187,32 @@ public sealed partial class StorageHunterPage : Page
             StatusText.Text = $"Cleanup stopped: {ex.Message}";
             await ShowMessageAsync("Cleanup stopped", ex.Message);
         }
+    }
+
+    private async Task RefreshVirtualMemoryStatusAsync()
+    {
+        try
+        {
+            var status = await VirtualMemoryManager.GetStatusAsync();
+            VirtualMemoryStatus.Text = $"Pagefile.sys: {StorageEntry.FormatSize(status.PageFileBytes)} · Swapfile.sys: {StorageEntry.FormatSize(status.SwapFileBytes)}\nConfiguration: {(status.AutomaticManaged ? "Windows-managed automatically" : "Custom/manual configuration")}.";
+            VirtualMemoryButton.IsEnabled = !status.AutomaticManaged;
+            VirtualMemoryButton.Content = status.AutomaticManaged ? "Already Windows-managed" : "Restore Windows-managed size";
+        }
+        catch (Exception ex) { VirtualMemoryStatus.Text = $"Could not read virtual-memory configuration: {ex.Message}"; VirtualMemoryButton.IsEnabled = false; }
+    }
+
+    private async void VirtualMemory_Click(object sender, RoutedEventArgs e)
+    {
+        if (await ConfirmAsync("Restore Windows-managed virtual memory?", "Raptor will tell Windows to manage the paging file automatically again. This does not delete pagefile.sys or swapfile.sys. Windows may need a restart before the new setting takes effect. This is the recommended safe configuration.") != ContentDialogResult.Primary) return;
+        VirtualMemoryButton.IsEnabled = false;
+        try
+        {
+            await VirtualMemoryManager.SetAutomaticManagedAsync();
+            await RefreshVirtualMemoryStatusAsync();
+            StatusText.Text = "Virtual memory is set to Windows-managed. Restart Windows to apply the configuration.";
+            await ShowMessageAsync("Virtual memory setting updated", "Windows automatic pagefile management is enabled. Pagefile.sys and Swapfile.sys remain under Windows control. Restart Windows to apply the setting.");
+        }
+        catch (Exception ex) { VirtualMemoryButton.IsEnabled = true; StatusText.Text = $"Virtual memory setting failed: {ex.Message}"; await ShowMessageAsync("Could not update virtual memory", ex.Message); }
     }
 
     private async void Hibernate_Click(object sender, RoutedEventArgs e)
