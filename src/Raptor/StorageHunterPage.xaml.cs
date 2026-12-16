@@ -141,7 +141,7 @@ public sealed partial class StorageHunterPage : Page
     private void SelectAllClean_Checked(object sender, RoutedEventArgs e)
     {
         if (_updatingSelectAll) return;
-        foreach (var entry in _cleanEntries) entry.IsSelected = true;
+        foreach (var entry in _cleanEntries.Where(x => !x.IsRaptorBackup)) entry.IsSelected = true;
         CleanList.ItemsSource = null;
         CleanList.ItemsSource = _cleanGroups;
     }
@@ -165,9 +165,11 @@ public sealed partial class StorageHunterPage : Page
 
         var estimate = selected.Sum(x => x.SizeBytes);
         var includesRecycleBin = selected.Any(x => x.IsRecycleBin);
-        var warning = includesRecycleBin
-            ? " The selected Recycle Bin items will be permanently deleted and cannot be restored from the Recycle Bin."
-            : "";
+        var includesRaptorBackup = selected.Any(x => x.IsRaptorBackup);
+        var warningParts = new List<string>();
+        if (includesRecycleBin) warningParts.Add("Selected Recycle Bin items will be permanently deleted.");
+        if (includesRaptorBackup) warningParts.Add("The selected Raptor backup folder(s) and all copied files will be permanently deleted. Original source files outside the backup are not changed.");
+        var warning = warningParts.Count == 0 ? "" : " " + string.Join(" ", warningParts);
         var confirm = await ConfirmAsync("Clean selected items?",
             $"Raptor will clean {selected.Count} selected location(s). Locked and protected cache files will be skipped. Estimated size: {StorageEntry.FormatSize(estimate)}.{warning}");
         if (confirm != ContentDialogResult.Primary) return;
