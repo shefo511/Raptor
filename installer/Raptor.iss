@@ -1,5 +1,7 @@
+#ifndef MyAppVersion
+  #define MyAppVersion "0.1.1"
+#endif
 #define MyAppName "Raptor"
-#define MyAppVersion GetStringParam("MyAppVersion", "0.1.1")
 #define MyAppPublisher "Shefo Apps"
 #define MyAppURL "https://github.com/shefo511/Raptor"
 
