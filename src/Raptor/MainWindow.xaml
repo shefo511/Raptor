@@ -1,18 +1,13 @@
-<Window x:Class="Raptor.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Raptor">
+<Window
+    x:Class="Raptor.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid Background="#FF111722">
-        <NavigationView x:Name="RootNavigation" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed" IsSettingsVisible="False" Background="Transparent">
-            <NavigationView.MenuItems>
-                <NavigationViewItem Content="Overview" Tag="overview"/>
-                <NavigationViewItem Content="Feature 1" Tag="feature1"/>
-                <NavigationViewItem Content="Feature 2" Tag="feature2"/>
-                <NavigationViewItem Content="Feature 3" Tag="feature3"/>
-                <NavigationViewItem Content="Feature 4" Tag="feature4"/>
-                <NavigationViewItem Content="Settings" Tag="settings"/>
-                <NavigationViewItem Content="About Raptor" Tag="about"/>
-            </NavigationView.MenuItems>
-            <NavigationView.Content>
-                <Frame x:Name="ContentFrame" IsNavigationStackEnabled="False"/>
-            </NavigationView.Content>
-        </NavigationView>
+        <TextBlock
+            Text="Raptor startup diagnostic"
+            Foreground="White"
+            FontSize="28"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center" />
     </Grid>
 </Window>
