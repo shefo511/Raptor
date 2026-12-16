@@ -1,21 +1,22 @@
 # Changelog
 
-All notable repository changes are recorded here. This project is in its pre-release foundation stage.
+All notable repository changes are recorded here. This project is in its foundation-release stage.
 
-## Unreleased
+## v0.1.1 — 2026-12-16
+
+### Fixed
+- Enabled Windows App SDK MSIX tooling for the unpackaged, self-contained WinUI 3 deployment. This resolves the published-app startup failure caused by `EnableMsixTooling=false`.
+- Replaced unsupported `StackPanel.Padding` markup with a padded `Border` in the placeholder page.
 
 ### Changed
-- Enabled Windows App SDK MSIX tooling for the unpackaged, self-contained WinUI 3 deployment. This resolves the published-app startup failure caused by `EnableMsixTooling=false`.
 - Restored the functional WinUI control resources, navigation shell, and Velopack-aware application entry point.
-- Replaced unsupported `StackPanel.Padding` markup with a padded `Border` in the placeholder page.
-- Kept release publishing restricted to `main`; diagnostic branches can build packages without publishing releases.
+- Authenticated the Velopack previous-release download with the GitHub Actions token to avoid unauthenticated GitHub API rate limits.
 
 ### Verified
-- Build Raptor #58 completed successfully: restore, Windows x64 self-contained publish, startup smoke test, Velopack package generation, and custom Inno Setup installer compilation.
+- Build Raptor #63 completed successfully: restore, Windows x64 self-contained publish, startup smoke test, Velopack package generation, GitHub release publication, custom Inno Setup installer compilation and upload.
 - The published EXE remained running for the 12-second Windows CI startup validation.
-- Uploaded CI artifact `Raptor-Windows-x64-Installer-and-Updates` (artifact ID `17021533104`, approximately 422 MiB).
+- Published GitHub Release `v0.1.1` with `Raptor-Setup.exe`, full and delta Velopack packages, portable ZIP, and update feed.
 
 ### Notes
-- The verified CI artifact is not a public GitHub Release. Release `v0.1.1` is pending merge to `main` and a successful main-branch release workflow.
 - No Windows debloating actions are implemented yet.
-- The in-app updater is present in code; its installed-app update cycle still needs end-to-end validation.
+- The in-app updater is present in code; its installed-app update cycle still needs end-to-end validation on a later release.
