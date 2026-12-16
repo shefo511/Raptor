@@ -4,7 +4,7 @@ on:
     branches: [ main ]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -13,10 +13,64 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - run: dotnet restore Raptor.sln
-      - run: dotnet publish src/Raptor/Raptor.csproj -c Release -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -o publish
+      - name: Restore
+        run: dotnet restore Raptor.sln
+      - name: Publish self-contained Windows x64 app
+        run: dotnet publish src/Raptor/Raptor.csproj -c Release -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -o publish
+      - name: Read application version
+        id: version
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content "src/Raptor/Raptor.csproj"
+          $version = $project.Project.PropertyGroup.Version
+          if (-not $version) { throw "Version is missing from Raptor.csproj" }
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Install Velopack CLI
+        run: dotnet tool install --global vpk --version 1.2.161
+      - name: Download previous release for delta generation
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $count = gh release list --repo $env:GITHUB_REPOSITORY --limit 1 --json tagName --jq 'length'
+          if ($LASTEXITCODE -ne 0) { throw "Unable to query existing GitHub releases." }
+          if ([int]$count -gt 0) {
+            vpk download github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --outputDir Releases --channel win
+            if ($LASTEXITCODE -ne 0) { throw "Unable to download the previous Velopack release." }
+          } else {
+            New-Item -ItemType Directory -Force -Path Releases | Out-Null
+            Write-Host "No previous release exists; creating the first full package."
+          }
+      - name: Build installer and update packages
+        shell: pwsh
+        run: |
+          vpk pack --packId ShefoApps.Raptor --packVersion "${{ steps.version.outputs.version }}" --packDir publish --mainExe Raptor.exe --packTitle "Raptor" --channel win --outputDir Releases
+          if ($LASTEXITCODE -ne 0) { throw "Velopack packaging failed." }
+      - name: Check whether this version is already released
+        id: release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "v${{ steps.version.outputs.version }}"
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            "publish=false" >> $env:GITHUB_OUTPUT
+            Write-Host "Release $tag already exists; build artifact only."
+          } else {
+            "publish=true" >> $env:GITHUB_OUTPUT
+            Write-Host "Release $tag will be published."
+          }
+      - name: Publish GitHub Release
+        if: steps.release.outputs.publish == 'true'
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          vpk upload github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --outputDir Releases --channel win --token $env:GITHUB_TOKEN --publish --releaseName "Raptor ${{ steps.version.outputs.version }}" --tag "v${{ steps.version.outputs.version }}" --targetCommitish $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw "Publishing the GitHub release failed." }
       - uses: actions/upload-artifact@v4
         with:
-          name: Raptor-Windows-x64
-          path: publish/
+          name: Raptor-Windows-x64-Installer-and-Updates
+          path: Releases/*
           if-no-files-found: error
