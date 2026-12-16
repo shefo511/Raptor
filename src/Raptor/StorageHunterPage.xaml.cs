@@ -241,3 +241,15 @@ public sealed partial class StorageHunterPage : Page
         await dialog.ShowAsync();
     }
 }
+public sealed class CleanupGroup
+{
+    public string Name { get; }
+    public IReadOnlyList<StorageEntry> Items { get; }
+    public string SizeLabel => StorageEntry.FormatSize(Items.Sum(x => x.SizeBytes));
+
+    public CleanupGroup(string name, IReadOnlyList<StorageEntry> items)
+    {
+        Name = name;
+        Items = items;
+    }
+}
