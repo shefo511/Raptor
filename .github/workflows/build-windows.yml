@@ -14,28 +14,7 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: dotnet restore Raptor.sln
-      - run: dotnet publish src/Raptor/Raptor.csproj -c Release -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -o publish -v:diag
-      - name: Capture WinUI XAML compiler diagnostics
-        if: always()
-        shell: pwsh
-        run: |
-          $files = Get-ChildItem -Path src/Raptor/obj -Recurse -File -Include input.json,output.json -ErrorAction SilentlyContinue
-          if (-not $files) {
-            Write-Host "No XAML compiler input/output JSON files were produced."
-          }
-          foreach ($file in $files) {
-            Write-Host "===== $($file.FullName) ====="
-            Get-Content -LiteralPath $file.FullName -Raw
-          }
-          $inputFile = "src/Raptor/obj/Release/net8.0-windows10.0.19041.0/win-x64/input.json"
-          $outputFile = "src/Raptor/obj/Release/net8.0-windows10.0.19041.0/win-x64/output.json"
-          $compiler = "$env:USERPROFILE/.nuget/packages/microsoft.windowsappsdk/1.6.250205002/tools/net472/XamlCompiler.exe"
-          if ((Test-Path $inputFile) -and (Test-Path $compiler)) {
-            Write-Host "===== Re-running XamlCompiler directly to expose stderr/stdout ====="
-            & $compiler $inputFile $outputFile 2>&1 | ForEach-Object { Write-Host $_ }
-            Write-Host "XamlCompiler exit code: $LASTEXITCODE"
-            if (Test-Path $outputFile) { Get-Content -LiteralPath $outputFile -Raw }
-          }
+      - run: dotnet publish src/Raptor/Raptor.csproj -c Release -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -o publish
       - uses: actions/upload-artifact@v4
         with:
           name: Raptor-Windows-x64
