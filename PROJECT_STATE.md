@@ -13,9 +13,9 @@
 
 ## Current phase
 
-**Foundation / Windows x64 runtime startup and installer build verified.**
+**Foundation / Windows x64 runtime startup verified; v0.1.1 installer released.**
 
-The initial WinUI 3 application shell now builds, publishes, and passes the Windows startup smoke test. The custom setup wizard and Velopack update packages also build in CI. No Windows debloating actions have been implemented. The verified installer is currently a CI artifact on the diagnostic PR branch; the public v0.1.1 release is pending merge to `main`. Do not describe Raptor as feature-complete.
+The initial WinUI 3 application shell now builds, publishes, and passes the Windows startup smoke test. The custom setup wizard and Velopack update packages are published in GitHub Release `v0.1.1`. No Windows debloating actions have been implemented. This is a foundation release, not a feature-complete product.
 
 ## Root cause and deployment decision
 
@@ -51,36 +51,38 @@ Keep these settings aligned. Do not turn MSIX tooling off again without reproduc
 - Settings
 - About Raptor
 
-The shell uses a sidebar layout inspired by Apple Settings, with translucent / glass-inspired surfaces. Placeholder pages are intentionally non-functional. The About page contains the Velopack update UI; the installed-app update cycle still needs end-to-end release validation.
+The shell uses a sidebar layout inspired by Apple Settings, with translucent / glass-inspired surfaces. Placeholder pages are intentionally non-functional. The About page contains the Velopack update UI; the installed-app update cycle still needs end-to-end validation on a user's Windows PC.
 
-## Build status
+## Build and release status
 
-- Latest verified workflow run: [Build Raptor #58](https://github.com/shefo511/Raptor/actions/runs/49843610195)
-- Run ID: `49843610195`
-- Commit tested: `2a8c2ab6b92328cf38446329c50c0d75846dc83a`
+- Latest verified workflow run: [Build Raptor #63](https://github.com/shefo511/Raptor/actions/runs/49845037848)
+- Run ID: `49845037848`
+- Commit tested: `a5fb19d950d99e11db2e847d26d8fa7f55c808fb`
 - Result: **Succeeded**
 - Restore: succeeded
 - Windows x64 self-contained publish: succeeded
 - Windows startup smoke test: succeeded (the app remained running for the 12-second validation window)
 - Velopack package generation: succeeded
-- Custom Inno Setup installer build: succeeded
+- GitHub release publication: succeeded
+- Custom Inno Setup installer compilation and upload: succeeded
+- Release: [Raptor 0.1.1](https://github.com/shefo511/Raptor/releases/tag/v0.1.1)
+- Installer: [`Raptor-Setup.exe`](https://github.com/shefo511/Raptor/releases/download/v0.1.1/Raptor-Setup.exe) (90,537,523 bytes)
+- Release also contains the Velopack full package, delta package, portable ZIP, and update feed.
 - CI artifact: `Raptor-Windows-x64-Installer-and-Updates`
-- Artifact ID: `17021533104`
-- Artifact size: 442,691,999 bytes (approximately 422 MiB)
+- Artifact ID: `17022975623`
+- Artifact size: 442,691,374 bytes (approximately 422 MiB)
 - Artifact retention expiry: 2027-03-16
-- Branch: `fix/winui-startup-isolation`
-- Pull request: [#1 — WinUI startup fix](https://github.com/shefo511/Raptor/pull/1)
+- Fix PR: [#1 — Fix self-contained WinUI startup and restore Raptor shell](https://github.com/shefo511/Raptor/pull/1) (merged)
 
-The artifact contains the CI installer and update packages, but it is not a public GitHub Release. Release publishing is intentionally restricted to `main`. The next release is expected to be `v0.1.1` after the verified PR is merged and the main-branch workflow completes.
+The release workflow now passes the GitHub Actions token to `vpk download github`, avoiding GitHub's unauthenticated API rate limit when downloading the previous release for delta generation.
 
 Build workflow: https://github.com/shefo511/Raptor/actions/workflows/build-windows.yml
 
 ## Next actions
 
-1. Merge PR #1 after confirming the final branch head and successful checks.
-2. Verify the main-branch workflow publishes the v0.1.1 release and custom `Raptor-Setup.exe`.
-3. Verify installation and the in-app update flow on a Windows PC.
-4. Continue feature planning in dedicated conversations; implement a feature only after its scope and behavior have been agreed.
+1. Install `Raptor-Setup.exe` on a Windows PC and verify the installation experience.
+2. Verify the About-page update check and a real update cycle against a later release.
+3. Continue feature planning in dedicated conversations; implement a feature only after its scope and behavior have been agreed.
 
 ## Working rules
 
