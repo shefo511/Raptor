@@ -22,7 +22,7 @@ internal static class WindowsUpdateCacheCleaner
         var escapedPath = fullPath.Replace("'", "''", StringComparison.Ordinal);
         var script = $@"
 $ErrorActionPreference = 'Stop'
-$names = @('wuauserv', 'bits', 'DoSvc')
+$names = @('wuauserv', 'bits')
 $wasRunning = @{{}}
 try {{
     foreach ($name in $names) {{
