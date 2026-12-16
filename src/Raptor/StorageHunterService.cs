@@ -84,7 +84,7 @@ public sealed class StorageHunterService
             foreach (var (path, name, category) in tempPaths.DistinctBy(x => x.Item1, StringComparer.OrdinalIgnoreCase))
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (!IsOnSystemDrive(path) || !Directory.Exists(path)) continue;
+                if (!IsOnSystemDrive(path) || !Directory.Exists(path) || IsReparsePoint(path)) continue;
                 var size = GetDirectorySize(path, cancellationToken);
                 if (size > 0)
                     results.Add(new StorageEntry { Name = name, Description = path, Path = path, Category = category, SizeBytes = size, CanClean = true, Risk = "Review before cleaning" });
