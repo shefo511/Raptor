@@ -10,7 +10,7 @@
 - Purpose: Help users review and manage unnecessary built-in Windows components and defaults.
 
 ## Current phase
-Storage Hunter v0.2.1 UI refresh is being developed on feature/storage-hunter-ui-v2. The page is being reorganized into Backup, Options and Clean tabs, with expandable folder previews and cleanup categories. CI validation and manual Windows testing are pending.
+Storage Hunter v0.2.1 UI refresh is being developed on feature/storage-hunter-ui-v2. The page is being reorganized into Backup, Options and Clean tabs, with expandable folder previews and cleanup categories. All requested UI changes are committed together; CI validation and manual Windows testing are pending.
 
 Release v0.1.2 contains the setup installer, full/delta Velopack packages, portable ZIP, and update feed. The foundation release includes categorized Settings, explicit Apply behavior, refined typography, and short event-driven UI animations. Storage Hunter v0.2.0 is published; v0.2.1 is the next UI refinement.
 
