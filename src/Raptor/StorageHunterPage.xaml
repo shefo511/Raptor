@@ -126,7 +126,7 @@
               <StackPanel Spacing="4">
                 <TextBlock Text="CLEANUP" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
                 <TextBlock Text="Choose what to remove" FontFamily="Segoe UI Variable Display" FontSize="22" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                <TextBlock Text="Expand a category to inspect its contents. Select only the locations you want Raptor to clean." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                <TextBlock Text="Expand a category to inspect its contents. Downloads and Documents preserve recognized game folders and game files. Raptor backups are listed separately and excluded from Select All." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
               </StackPanel>
               <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
