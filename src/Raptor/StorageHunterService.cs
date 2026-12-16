@@ -77,7 +77,8 @@ public sealed class StorageHunterService
     private static readonly HashSet<string> ProtectedGameFileExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".exe", ".dll", ".pak", ".pck", ".vpk", ".wad", ".bsp", ".assets",
-        ".assetbundle", ".sav", ".save", ".rom"
+        ".assetbundle", ".sav", ".save", ".rom", ".rpf", ".big", ".bundle",
+        ".resource", ".unity3d", ".uasset", ".umap"
     };
 
     public IReadOnlyList<StorageDrive> GetDestinationDrives()
@@ -502,7 +503,16 @@ public sealed class StorageHunterService
         {
             var relative = Path.GetRelativePath(root, path);
             var segments = relative.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
-            if (segments.Any(segment => ProtectedGameDirectoryNames.Contains(segment))) return true;
+            if (segments.Any(segment =>
+                ProtectedGameDirectoryNames.Contains(segment) ||
+                segment.Contains("game", StringComparison.OrdinalIgnoreCase) ||
+                segment.Contains("steam", StringComparison.OrdinalIgnoreCase) ||
+                segment.Contains("rockstar", StringComparison.OrdinalIgnoreCase) ||
+                segment.Contains("ubisoft", StringComparison.OrdinalIgnoreCase) ||
+                segment.Contains("riot", StringComparison.OrdinalIgnoreCase) ||
+                segment.Contains("xbox", StringComparison.OrdinalIgnoreCase) ||
+                segment.Contains("battle.net", StringComparison.OrdinalIgnoreCase) ||
+                segment.Contains("gog", StringComparison.OrdinalIgnoreCase))) return true;
             return ProtectedGameFileExtensions.Contains(Path.GetExtension(path));
         }
         catch { return true; }
