@@ -150,7 +150,7 @@ public sealed partial class StorageHunterPage : Page
         if (_updatingSelectAll) return;
         foreach (var entry in _cleanEntries) entry.IsSelected = false;
         CleanList.ItemsSource = null;
-        CleanList.ItemsSource = _cleanEntries;
+        CleanList.ItemsSource = _cleanGroups;
     }
 
     private async void Clean_Click(object sender, RoutedEventArgs e)
