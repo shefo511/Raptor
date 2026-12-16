@@ -35,7 +35,7 @@ internal static class ServiceInstaller
                     throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not create the privileged service.");
             }
             else if (!ChangeServiceConfig(service, ServiceWin32OwnProcess, ServiceAutoStart, ServiceErrorNormal,
-                $"\\"{executable}\\"", null, IntPtr.Zero, null, null, null, DisplayName))
+                "\"" + executable + "\"", null, IntPtr.Zero, null, null, null, DisplayName))
             {
                 throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not update the privileged service configuration.");
             }
