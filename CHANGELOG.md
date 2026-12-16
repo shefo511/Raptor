@@ -21,7 +21,7 @@ All notable repository changes are recorded here.
 - Manual Windows 11 UAC, Windows Update cache, temporary-file and backup testing remains required.
 
 
-## Unreleased — Storage Hunter UI refresh (v0.2.1)
+## v0.2.1 — Storage Hunter UI refresh
 
 ### Changed
 - Reorganized Storage Hunter into dedicated Backup, Options, and Clean tabs.
@@ -39,7 +39,7 @@ All notable repository changes are recorded here.
 - Pagefile, Swapfile, Windows.old, Restore Points, Component Store and Reserved Storage remain analysis-only.
 
 ### Verification
-- CI build and startup smoke test for this UI refresh are pending.
+- Windows x64 CI build and startup smoke test passed.
 - Manual Windows 11 interaction testing is still required.
 
 ## v0.2.0 — 2026-12-16
