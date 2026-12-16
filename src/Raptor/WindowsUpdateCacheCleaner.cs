@@ -18,6 +18,9 @@ internal static class WindowsUpdateCacheCleaner
         if (!string.Equals(fullPath.TrimEnd(Path.DirectorySeparatorChar), expected.TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Refusing to clean an unexpected Windows Update cache path.");
 
+        if ((File.GetAttributes(fullPath) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidOperationException("Refusing to clean a redirected Windows Update cache directory.");
+
         var before = GetDirectorySize(fullPath);
         var escapedPath = fullPath.Replace("'", "''", StringComparison.Ordinal);
         var script = $@"
