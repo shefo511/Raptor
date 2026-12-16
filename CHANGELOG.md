@@ -2,10 +2,42 @@
 
 All notable repository changes are recorded here.
 
-## Unreleased — Storage Hunter (v0.2.0)\n\n### Added\n- Storage Hunter page replacing Feature 1 placeholder.\n- C: analysis for personal folders, temporary files, selected caches, Windows Update download cache, and system storage files.\n- Copy-only personal-folder backup to another local partition or removable drive under `RAPTOR_Storage_BackUP`, with SHA-256 verification and no automatic deletion of originals.\n- Safe temporary/cache cleanup with explicit confirmation and locked-file skipping.\n- Hibernate enable/disable control using `powercfg`, with per-action elevation and Fast Startup warning.\n- Analysis-only reporting for Pagefile, Swapfile and Windows.old.
-- Recycle Bin size reporting and a dedicated permanently-empty action with explicit confirmation.
-- Restore Points, Component Store and Reserved Storage remain protected from direct deletion.\n\n### Safety\n- Backup excludes shortcut files and reparse points, checks destination capacity, and never overwrites conflicting backup files.\n- System-managed files are not deleted by the cleaner.\n- GitHub Actions Build #87 passed: restore, Windows x64 publish, startup smoke test, Velopack packaging, custom installer compilation and artifact upload.
-- Manual validation of real-drive backup/cleanup and UAC interactions remains pending.\n\n## Unreleased — Settings and visual refinement
+## Unreleased — Storage Hunter UI refresh (v0.2.1)
+
+### Changed
+- Reorganized Storage Hunter into dedicated Backup, Options, and Clean tabs.
+- Personal folders now appear as one expandable row each; files are shown only inside their parent folder preview.
+- Cleanup locations are grouped into expandable categories with a Select All control.
+- Recycle Bin size reporting and emptying are scoped to C: only.
+- Home workspace feature cards are clickable and navigate to their corresponding pages.
+- Replaced the Storage Hunter feature icon with a drive/SSD-style icon.
+- Folder previews exclude Windows shortcut files and reparse points.
+
+### Safety
+- Personal backup remains copy-only with SHA-256 verification; source files are never deleted.
+- Recycle Bin is permanently emptied only when selected and confirmed.
+- Locked/protected temporary files are skipped.
+- Pagefile, Swapfile, Windows.old, Restore Points, Component Store and Reserved Storage remain analysis-only.
+
+### Verification
+- CI build and startup smoke test for this UI refresh are pending.
+- Manual Windows 11 interaction testing is still required.
+
+## v0.2.0 — 2026-12-16
+
+### Added
+- Storage Hunter C: storage analysis.
+- Copy-only personal-folder backup to another partition with SHA-256 verification.
+- Safe temporary/cache cleanup with explicit confirmation.
+- Hibernate enable/disable control with Fast Startup warning.
+- Recycle Bin reporting and confirmed empty action.
+- Windows.old size reporting and large personal file discovery.
+
+### Verified
+- Published GitHub Release v0.2.0 with setup installer, Velopack packages, portable ZIP and update feed.
+- Windows x64 CI build and startup smoke test passed.
+
+## Unreleased — Settings and visual refinement
 
 ### Added
 - Settings categories for Appearance and Updates.
