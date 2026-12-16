@@ -2,6 +2,26 @@
 
 All notable repository changes are recorded here.
 
+## v0.2.3 — Storage Hunter cleanup reliability and virtual memory options
+
+### Fixed
+- Temporary/cache cleanup clears read-only attributes where appropriate, retries transient I/O failures, and reports skipped paths with concrete Windows error messages instead of silently swallowing all failures.
+- Reparse points are skipped rather than deleted or traversed during cleanup.
+- Cleanup reports actual bytes removed and examples of files that remain locked, protected, or inaccessible.
+
+### Added
+- Pagefile.sys and Swapfile.sys appear in Options with their current sizes and Windows virtual-memory management mode.
+- Added a safe action to restore Windows automatic pagefile management. This does not attempt to delete active paging files; a Windows restart may be required.
+
+### Safety
+- No forced unlock, ownership takeover, ACL weakening, or direct deletion of pagefile.sys / swapfile.sys.
+- Windows-managed virtual-memory files remain under Windows control.
+
+### Verification
+- Windows x64 build, startup smoke test, packaging and release publication pending.
+- Actual cleanup behavior still requires Windows 11 runtime testing.
+
+
 ## v0.2.2 — Storage Hunter elevated cleanup
 
 ### Added
