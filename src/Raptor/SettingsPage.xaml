@@ -12,7 +12,7 @@
     <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
       <Grid>
         <StackPanel x:Name="AppearancePanel" Spacing="20">
-          <StackPanel Spacing="4"><TextBlock Text="Appearance" FontFamily="Segoe UI Variable Display" FontSize="32" Foreground="{ThemeResource TextPrimaryBrush}" /><TextBlock Text="Personalize the way Raptor looks." Foreground="{ThemeResource TextSecondaryBrush}" /></StackPanel>
+          <StackPanel Spacing="4"><TextBlock Text="Appearance" FontFamily="Segoe UI Variable Display" FontSize="32" Foreground="{ThemeResource TextPrimaryBrush}" /><TextBlock Text="Make Raptor feel like yours." Foreground="{ThemeResource TextSecondaryBrush}" /></StackPanel>
           <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="20" Padding="22">
             <StackPanel Spacing="15">
               <StackPanel Spacing="4"><TextBlock Text="App mode" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" /><TextBlock Text="Choose Light or Dark appearance." FontSize="13" Foreground="{ThemeResource TextSecondaryBrush}" /></StackPanel>
@@ -23,9 +23,29 @@
             </StackPanel>
           </Border>
           <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="20" Padding="22">
-            <StackPanel Spacing="14"><StackPanel Spacing="4"><TextBlock Text="Accent color" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" /><TextBlock Text="Select the color used for highlights and controls." FontSize="13" Foreground="{ThemeResource TextSecondaryBrush}" /></StackPanel>
-              <ComboBox x:Name="ThemeSelector" Width="250" HorizontalAlignment="Left"><ComboBoxItem Content="Frost" Tag="Frost" /><ComboBoxItem Content="Ocean" Tag="Ocean" /><ComboBoxItem Content="Violet" Tag="Violet" /><ComboBoxItem Content="Rose" Tag="Rose" /><ComboBoxItem Content="Mint" Tag="Mint" /><ComboBoxItem Content="Graphite" Tag="Graphite" /></ComboBox>
-              <StackPanel Orientation="Horizontal" Spacing="10"><Border Width="28" Height="28" CornerRadius="14" Background="#FF5278E8" /><Border Width="28" Height="28" CornerRadius="14" Background="#FF168FA8" /><Border Width="28" Height="28" CornerRadius="14" Background="#FF8865D8" /><Border Width="28" Height="28" CornerRadius="14" Background="#FFD56C91" /><Border Width="28" Height="28" CornerRadius="14" Background="#FF299B79" /><Border Width="28" Height="28" CornerRadius="14" Background="#FF78869B" /></StackPanel>
+            <StackPanel Spacing="14">
+              <StackPanel Spacing="4"><TextBlock Text="Color collection" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" /><TextBlock Text="A curated set of 15 vivid and refined accent palettes." FontSize="13" Foreground="{ThemeResource TextSecondaryBrush}" /></StackPanel>
+              <ComboBox x:Name="ThemeSelector" Width="300" HorizontalAlignment="Left" SelectionChanged="ThemeSelector_SelectionChanged">
+                <ComboBoxItem Tag="Arctic"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FF4F75F2" /><TextBlock Text="Arctic Blue" /></StackPanel></ComboBoxItem>
+                <ComboBoxItem Tag="Royal"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FF5455D9" /><TextBlock Text="Royal Indigo" /></StackPanel></ComboBoxItem>
+                <ComboBoxItem Tag="Ultraviolet"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FF8654DE" /><TextBlock Text="Ultraviolet" /></StackPanel></ComboBoxItem>
+                <ComboBoxItem Tag="Aurora"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FF008F9A" /><TextBlock Text="Aurora Teal" /></StackPanel></ComboBoxItem>
+                <ComboBoxItem Tag="Pacific"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FF087FAF" /><TextBlock Text="Pacific Blue" /></StackPanel></ComboBoxItem>
+                <ComboBoxItem Tag="Emerald"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FF16865F" /><TextBlock Text="Emerald" /></StackPanel></ComboBoxItem>
+                <ComboBoxItem Tag="Jade"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FF159987" /><TextBlock Text="Jade" /></StackPanel></ComboBoxItem>
+                <ComboBoxItem Tag="Sakura"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FFD4558D" /><TextBlock Text="Sakura Pink" /></StackPanel></ComboBoxItem>
+                <ComboBoxItem Tag="Ruby"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FFC94058" /><TextBlock Text="Ruby Red" /></StackPanel></ComboBoxItem>
+                <ComboBoxItem Tag="Coral"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FFDF6955" /><TextBlock Text="Coral" /></StackPanel></ComboBoxItem>
+                <ComboBoxItem Tag="Ember"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FFC45B32" /><TextBlock Text="Ember Orange" /></StackPanel></ComboBoxItem>
+                <ComboBoxItem Tag="Solar"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FFB78319" /><TextBlock Text="Solar Gold" /></StackPanel></ComboBoxItem>
+                <ComboBoxItem Tag="Graphite"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FF66758B" /><TextBlock Text="Graphite" /></StackPanel></ComboBoxItem>
+                <ComboBoxItem Tag="Midnight"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FF354F91" /><TextBlock Text="Midnight" /></StackPanel></ComboBoxItem>
+                <ComboBoxItem Tag="Lime"><StackPanel Orientation="Horizontal" Spacing="10"><Ellipse Width="15" Height="15" Fill="#FF719B2B" /><TextBlock Text="Lime" /></StackPanel></ComboBoxItem>
+              </ComboBox>
+              <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <Border x:Name="ThemePreview" Width="34" Height="34" CornerRadius="17" Background="{ThemeResource AccentBrush}" BorderBrush="{ThemeResource AccentBorderBrush}" BorderThickness="2" />
+                <StackPanel Spacing="2" VerticalAlignment="Center"><TextBlock x:Name="ThemePreviewName" Text="Arctic Blue" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" /><TextBlock Text="Preview only — press Apply to save your choice." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" /></StackPanel>
+              </StackPanel>
             </StackPanel>
           </Border>
           <StackPanel Orientation="Horizontal" Spacing="12"><Button x:Name="ApplyAppearanceButton" Content="Apply" Click="ApplyAppearance_Click" MinWidth="112" /><TextBlock x:Name="AppearanceStatus" Text="Changes aren't applied yet." VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" /></StackPanel>

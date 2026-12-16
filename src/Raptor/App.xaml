@@ -9,6 +9,10 @@
       <SolidColorBrush x:Key="AccentSoftBrush" Color="#285278E8" />
       <SolidColorBrush x:Key="AccentBorderBrush" Color="#665278E8" />
       <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFFFF" />
+      <SolidColorBrush x:Key="NavigationSelectedBrush" Color="#225278E8" />
+      <SolidColorBrush x:Key="NavigationSelectedTextBrush" Color="#FF315AC5" />
+      <SolidColorBrush x:Key="ChipBrush" Color="#225278E8" />
+      <SolidColorBrush x:Key="ChipTextBrush" Color="#FF315AC5" />
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FFF3F5F9" />
@@ -22,11 +26,7 @@
           <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FF526078" />
           <SolidColorBrush x:Key="TextTertiaryBrush" Color="#FF758198" />
           <SolidColorBrush x:Key="NavigationTextBrush" Color="#FF334057" />
-          <SolidColorBrush x:Key="NavigationSelectedBrush" Color="#1E5278E8" />
-          <SolidColorBrush x:Key="NavigationSelectedTextBrush" Color="#FF244FC2" />
           <SolidColorBrush x:Key="DividerBrush" Color="#202C3B55" />
-          <SolidColorBrush x:Key="ChipBrush" Color="#1A5278E8" />
-          <SolidColorBrush x:Key="ChipTextBrush" Color="#FF315AC5" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FF0C1018" />
@@ -40,11 +40,7 @@
           <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FFB5C0D2" />
           <SolidColorBrush x:Key="TextTertiaryBrush" Color="#FF8794AA" />
           <SolidColorBrush x:Key="NavigationTextBrush" Color="#FFD1D9E7" />
-          <SolidColorBrush x:Key="NavigationSelectedBrush" Color="#385278E8" />
-          <SolidColorBrush x:Key="NavigationSelectedTextBrush" Color="#FFDCE5FF" />
           <SolidColorBrush x:Key="DividerBrush" Color="#25FFFFFF" />
-          <SolidColorBrush x:Key="ChipBrush" Color="#355278E8" />
-          <SolidColorBrush x:Key="ChipTextBrush" Color="#FFDCE5FF" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>

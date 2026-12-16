@@ -19,6 +19,7 @@ public sealed partial class SettingsPage : Page
                 ThemeSelector.SelectedIndex = i;
                 break;
             }
+        UpdateThemePreview();
     }
 
     private void SettingsCategories_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -28,12 +29,23 @@ public sealed partial class SettingsPage : Page
         UpdatesPanel.Visibility = category == "updates" ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    private void ThemeSelector_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateThemePreview();
+
+    private void UpdateThemePreview()
+    {
+        var item = ThemeSelector.SelectedItem as ComboBoxItem;
+        var theme = item?.Tag as string ?? "Arctic";
+        ThemePreview.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(AppearanceManager.GetAccentColor(theme));
+        ThemePreviewName.Text = (item?.Content as FrameworkElement) is StackPanel panel && panel.Children.Count > 1 && panel.Children[1] is TextBlock label
+            ? label.Text : theme;
+    }
+
     private void ApplyAppearance_Click(object sender, RoutedEventArgs e)
     {
         var mode = DarkModeButton.IsChecked == true ? "Dark" : "Light";
         var theme = (ThemeSelector.SelectedItem as ComboBoxItem)?.Tag as string ?? "Frost";
         AppearanceManager.ApplySettings(mode, theme);
-        AppearanceStatus.Text = "Appearance applied.";
+        AppearanceStatus.Text = "Appearance applied and saved.";
     }
 
     private UpdateManager? _updateManager;
