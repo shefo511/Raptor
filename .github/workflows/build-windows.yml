@@ -44,7 +44,7 @@ jobs:
       - name: Build installer and update packages
         shell: pwsh
         run: |
-          vpk pack --packId ShefoApps.Raptor --packVersion "${{ steps.version.outputs.version }}" --packDir publish --mainExe Raptor.exe --packTitle "Raptor" --channel win --outputDir Releases
+          vpk pack --packId ShefoApps.Raptor --packVersion "${{ steps.version.outputs.version }}" --packDir publish --mainExe Raptor.exe --packTitle "Raptor" --channel win --runtime win-x64 --outputDir Releases
           if ($LASTEXITCODE -ne 0) { throw "Velopack packaging failed." }
       - name: Check whether this version is already released
         id: release
@@ -54,7 +54,9 @@ jobs:
         run: |
           $tag = "v${{ steps.version.outputs.version }}"
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
-          if ($LASTEXITCODE -eq 0) {
+          $releaseExists = ($LASTEXITCODE -eq 0)
+          $global:LASTEXITCODE = 0
+          if ($releaseExists) {
             "publish=false" >> $env:GITHUB_OUTPUT
             Write-Host "Release $tag already exists; build artifact only."
           } else {
