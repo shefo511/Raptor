@@ -31,6 +31,13 @@ jobs:
         run: dotnet restore Raptor.sln
       - name: Publish self-contained Windows x64 app
         run: dotnet publish src/Raptor/Raptor.csproj -c Release -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -o publish
+      - name: Publish the LocalSystem privileged service
+        run: dotnet publish src/Raptor.PrivilegedService/Raptor.PrivilegedService.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o InstallerPayload/PrivilegedService
+      - name: Bundle the privileged service with Raptor
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "publish\PrivilegedService" | Out-Null
+          Copy-Item "InstallerPayload\PrivilegedService\*" "publish\PrivilegedService\" -Recurse -Force
       - name: Verify Raptor starts
         shell: pwsh
         run: |
@@ -49,14 +56,16 @@ jobs:
             if (Test-Path $startupLog) { Get-Content $startupLog | Write-Host }
             throw "Raptor exited during the startup smoke test with code $($process.ExitCode)."
           }
+          $service = Get-Service -Name "RaptorPrivilegedService" -ErrorAction Stop
+          if ($service.Status -ne "Running") { throw "Raptor Privileged Service did not reach Running state." }
           Stop-Process -Id $process.Id -Force
-      - name: Publish the LocalSystem privileged service
-        run: dotnet publish src/Raptor.PrivilegedService/Raptor.PrivilegedService.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o InstallerPayload/PrivilegedService
-      - name: Bundle the privileged service with Raptor
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path "publish\PrivilegedService" | Out-Null
-          Copy-Item "InstallerPayload\PrivilegedService\*" "publish\PrivilegedService\" -Recurse -Force
+          $serviceExe = Join-Path $env:ProgramFiles "Shefo Apps\Raptor\PrivilegedService\Raptor.PrivilegedService.exe"
+          if (-not (Test-Path $serviceExe)) { throw "Protected service executable was not installed under Program Files." }
+          Stop-Service -Name "RaptorPrivilegedService" -Force
+          (Get-Service -Name "RaptorPrivilegedService").WaitForStatus("Stopped", [TimeSpan]::FromSeconds(15))
+          & $serviceExe --uninstall
+          if ($LASTEXITCODE -ne 0) { throw "Privileged service uninstall smoke test failed with exit code $LASTEXITCODE." }
+          Remove-Item (Split-Path $serviceExe -Parent) -Recurse -Force
       - name: Read application version
         id: version
         shell: pwsh
