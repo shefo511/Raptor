@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 
 namespace Raptor;
 
@@ -10,17 +9,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
 
-        // Mica is not available on every supported Windows build/device.
-        // Keep the app usable with its own acrylic-style background if unavailable.
-        try
-        {
-            SystemBackdrop = new MicaBackdrop();
-        }
-        catch
-        {
-            SystemBackdrop = null;
-        }
-
+        // Keep startup independent of optional OS-specific backdrop/composition support.
         RootNavigation.SelectedItem = RootNavigation.MenuItems[0];
         ContentFrame.Navigate(typeof(OverviewPage));
     }
