@@ -7,7 +7,7 @@
                 <GradientStop Color="#FF111827" Offset="1"/>
             </LinearGradientBrush>
         </Grid.Background>
-        <NavigationView x:Name="RootNavigation" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed" IsSettingsVisible="False" IsPaneToggleButtonVisible="True" SelectionChanged="RootNavigation_SelectionChanged" Background="Transparent" PaneBackground="#661C2432" OpenPaneLength="264" CompactPaneLength="68">
+        <NavigationView x:Name="RootNavigation" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed" IsSettingsVisible="False" IsPaneToggleButtonVisible="True" SelectionChanged="RootNavigation_SelectionChanged" Background="Transparent" OpenPaneLength="264" CompactPaneLength="68">
             <NavigationView.MenuItems>
                 <NavigationViewItem Content="Overview" Tag="overview"><NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;"/></NavigationViewItem.Icon></NavigationViewItem>
                 <NavigationViewItemSeparator/>
