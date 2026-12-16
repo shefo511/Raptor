@@ -43,7 +43,7 @@ public sealed partial class SettingsPage : Page
     private void ApplyAppearance_Click(object sender, RoutedEventArgs e)
     {
         var mode = DarkModeButton.IsChecked == true ? "Dark" : "Light";
-        var theme = (ThemeSelector.SelectedItem as ComboBoxItem)?.Tag as string ?? "Frost";
+        var theme = (ThemeSelector.SelectedItem as ComboBoxItem)?.Tag as string ?? "Arctic";
         AppearanceManager.ApplySettings(mode, theme);
         AppearanceStatus.Text = "Appearance applied and saved.";
     }
