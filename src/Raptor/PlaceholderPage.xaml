@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Background="Transparent">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid Padding="40,34,40,48" MaxWidth="1000" HorizontalAlignment="Left">
+        <Border Padding="40,34,40,48" MaxWidth="1000" HorizontalAlignment="Left" Background="Transparent">
             <StackPanel Spacing="20">
                 <StackPanel Spacing="6">
                     <TextBlock x:Name="Eyebrow" Text="RAPTOR WORKSPACE" FontSize="11" CharacterSpacing="150" Foreground="{ThemeResource TextTertiaryBrush}" FontWeight="SemiBold" />
@@ -34,6 +34,6 @@
                     </StackPanel>
                 </Border>
             </StackPanel>
-        </Grid>
+        </Border>
     </ScrollViewer>
 </Page>

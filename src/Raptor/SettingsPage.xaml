@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Background="Transparent">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid Padding="40,34,40,48" MaxWidth="1100" HorizontalAlignment="Left">
+        <Border Padding="40,34,40,48" MaxWidth="1100" HorizontalAlignment="Left" Background="Transparent">
             <StackPanel Spacing="26">
                 <StackPanel Spacing="6">
                     <TextBlock Text="PERSONALIZATION" FontSize="11" CharacterSpacing="150" FontWeight="SemiBold" Foreground="{ThemeResource TextTertiaryBrush}" />
@@ -84,6 +84,6 @@
                     </StackPanel>
                 </Border>
             </StackPanel>
-        </Grid>
+        </Border>
     </ScrollViewer>
 </Page>

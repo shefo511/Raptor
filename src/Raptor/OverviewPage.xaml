@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Background="Transparent">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid Padding="40,34,40,48" MaxWidth="1160" HorizontalAlignment="Left">
+        <Border Padding="40,34,40,48" MaxWidth="1160" HorizontalAlignment="Left" Background="Transparent">
             <StackPanel Spacing="28">
                 <StackPanel Spacing="7">
                     <TextBlock Text="YOUR WINDOWS, REFINED" FontSize="11" CharacterSpacing="160" FontWeight="SemiBold" Foreground="{ThemeResource TextTertiaryBrush}" />
@@ -55,6 +55,6 @@
                 </StackPanel>
                 <TextBlock Text="Raptor  ·  Shefo Apps" FontSize="11" Foreground="{ThemeResource TextTertiaryBrush}" HorizontalAlignment="Center" Margin="0,8,0,0" />
             </StackPanel>
-        </Grid>
+        </Border>
     </ScrollViewer>
 </Page>
