@@ -66,7 +66,7 @@ jobs:
           $count = gh release list --repo $env:GITHUB_REPOSITORY --limit 1 --json tagName --jq 'length'
           if ($LASTEXITCODE -ne 0) { throw "Unable to query existing GitHub releases." }
           if ([int]$count -gt 0) {
-            vpk download github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --outputDir Releases --channel win
+            vpk download github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --outputDir Releases --channel win --token $env:GH_TOKEN
             if ($LASTEXITCODE -ne 0) { throw "Unable to download the previous Velopack release." }
           } else {
             New-Item -ItemType Directory -Force -Path Releases | Out-Null
