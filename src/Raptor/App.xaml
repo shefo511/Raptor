@@ -1,58 +1,52 @@
-<Application
-    x:Class="Raptor.App"
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="using:Microsoft.UI.Xaml.Controls">
-    <Application.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <controls:XamlControlsResources />
-            </ResourceDictionary.MergedDictionaries>
-
-            <SolidColorBrush x:Key="AccentBrush" Color="#FF5278E8" />
-            <SolidColorBrush x:Key="AccentSoftBrush" Color="#285278E8" />
-            <SolidColorBrush x:Key="AccentBorderBrush" Color="#665278E8" />
-            <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFFFF" />
-
-            <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FFF3F5F9" />
-                    <SolidColorBrush x:Key="SidebarBrush" Color="#DDFBFCFF" />
-                    <SolidColorBrush x:Key="SidebarBorderBrush" Color="#1A26344A" />
-                    <SolidColorBrush x:Key="SurfaceBrush" Color="#CFFFFFFF" />
-                    <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#F7FFFFFF" />
-                    <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="#88FFFFFF" />
-                    <SolidColorBrush x:Key="SurfaceBorderBrush" Color="#332C3B55" />
-                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FF182235" />
-                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FF526078" />
-                    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#FF758198" />
-                    <SolidColorBrush x:Key="NavigationTextBrush" Color="#FF334057" />
-                    <SolidColorBrush x:Key="NavigationSelectedBrush" Color="#1E5278E8" />
-                    <SolidColorBrush x:Key="NavigationSelectedTextBrush" Color="#FF244FC2" />
-                    <SolidColorBrush x:Key="DividerBrush" Color="#202C3B55" />
-                    <SolidColorBrush x:Key="ChipBrush" Color="#1A5278E8" />
-                    <SolidColorBrush x:Key="ChipTextBrush" Color="#FF315AC5" />
-                </ResourceDictionary>
-
-                <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FF0C1018" />
-                    <SolidColorBrush x:Key="SidebarBrush" Color="#D9161D29" />
-                    <SolidColorBrush x:Key="SidebarBorderBrush" Color="#26FFFFFF" />
-                    <SolidColorBrush x:Key="SurfaceBrush" Color="#B8242D3D" />
-                    <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#E52B3547" />
-                    <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="#662B3547" />
-                    <SolidColorBrush x:Key="SurfaceBorderBrush" Color="#35FFFFFF" />
-                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFF4F6FC" />
-                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FFB5C0D2" />
-                    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#FF8794AA" />
-                    <SolidColorBrush x:Key="NavigationTextBrush" Color="#FFD1D9E7" />
-                    <SolidColorBrush x:Key="NavigationSelectedBrush" Color="#385278E8" />
-                    <SolidColorBrush x:Key="NavigationSelectedTextBrush" Color="#FFDCE5FF" />
-                    <SolidColorBrush x:Key="DividerBrush" Color="#25FFFFFF" />
-                    <SolidColorBrush x:Key="ChipBrush" Color="#355278E8" />
-                    <SolidColorBrush x:Key="ChipTextBrush" Color="#FFDCE5FF" />
-                </ResourceDictionary>
-            </ResourceDictionary.ThemeDictionaries>
+<Application x:Class="Raptor.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:Microsoft.UI.Xaml.Controls">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries><controls:XamlControlsResources /></ResourceDictionary.MergedDictionaries>
+      <FontFamily x:Key="RaptorBodyFont">Segoe UI Variable Text</FontFamily>
+      <FontFamily x:Key="RaptorDisplayFont">Segoe UI Variable Display</FontFamily>
+      <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource RaptorBodyFont}" /></Style>
+      <SolidColorBrush x:Key="AccentBrush" Color="#FF5278E8" />
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#285278E8" />
+      <SolidColorBrush x:Key="AccentBorderBrush" Color="#665278E8" />
+      <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFFFF" />
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FFF3F5F9" />
+          <SolidColorBrush x:Key="SidebarBrush" Color="#DDFBFCFF" />
+          <SolidColorBrush x:Key="SidebarBorderBrush" Color="#1A26344A" />
+          <SolidColorBrush x:Key="SurfaceBrush" Color="#CFFFFFFF" />
+          <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#F7FFFFFF" />
+          <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="#88FFFFFF" />
+          <SolidColorBrush x:Key="SurfaceBorderBrush" Color="#332C3B55" />
+          <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FF182235" />
+          <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FF526078" />
+          <SolidColorBrush x:Key="TextTertiaryBrush" Color="#FF758198" />
+          <SolidColorBrush x:Key="NavigationTextBrush" Color="#FF334057" />
+          <SolidColorBrush x:Key="NavigationSelectedBrush" Color="#1E5278E8" />
+          <SolidColorBrush x:Key="NavigationSelectedTextBrush" Color="#FF244FC2" />
+          <SolidColorBrush x:Key="DividerBrush" Color="#202C3B55" />
+          <SolidColorBrush x:Key="ChipBrush" Color="#1A5278E8" />
+          <SolidColorBrush x:Key="ChipTextBrush" Color="#FF315AC5" />
         </ResourceDictionary>
-    </Application.Resources>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FF0C1018" />
+          <SolidColorBrush x:Key="SidebarBrush" Color="#D9161D29" />
+          <SolidColorBrush x:Key="SidebarBorderBrush" Color="#26FFFFFF" />
+          <SolidColorBrush x:Key="SurfaceBrush" Color="#B8242D3D" />
+          <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#E52B3547" />
+          <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="#662B3547" />
+          <SolidColorBrush x:Key="SurfaceBorderBrush" Color="#35FFFFFF" />
+          <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFF4F6FC" />
+          <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FFB5C0D2" />
+          <SolidColorBrush x:Key="TextTertiaryBrush" Color="#FF8794AA" />
+          <SolidColorBrush x:Key="NavigationTextBrush" Color="#FFD1D9E7" />
+          <SolidColorBrush x:Key="NavigationSelectedBrush" Color="#385278E8" />
+          <SolidColorBrush x:Key="NavigationSelectedTextBrush" Color="#FFDCE5FF" />
+          <SolidColorBrush x:Key="DividerBrush" Color="#25FFFFFF" />
+          <SolidColorBrush x:Key="ChipBrush" Color="#355278E8" />
+          <SolidColorBrush x:Key="ChipTextBrush" Color="#FFDCE5FF" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
 </Application>
