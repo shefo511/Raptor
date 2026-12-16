@@ -1,32 +1,18 @@
 <Window x:Class="Raptor.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Raptor">
-    <Grid>
-        <Grid.Background>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#FF111722" Offset="0"/>
-                <GradientStop Color="#FF1A2030" Offset="0.55"/>
-                <GradientStop Color="#FF111827" Offset="1"/>
-            </LinearGradientBrush>
-        </Grid.Background>
-        <NavigationView x:Name="RootNavigation" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed" IsSettingsVisible="False" IsPaneToggleButtonVisible="True" SelectionChanged="RootNavigation_SelectionChanged" Background="Transparent" OpenPaneLength="264" CompactPaneLength="68">
+    <Grid Background="#FF111722">
+        <NavigationView x:Name="RootNavigation" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed" IsSettingsVisible="False" SelectionChanged="RootNavigation_SelectionChanged" Background="Transparent">
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="Overview" Tag="overview"><NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;"/></NavigationViewItem.Icon></NavigationViewItem>
-                <NavigationViewItemSeparator/>
-                <NavigationViewItemHeader Content="WORKSPACE"/>
-                <NavigationViewItem Content="Feature 1" Tag="feature1"><NavigationViewItem.Icon><FontIcon Glyph="&#xE7C1;"/></NavigationViewItem.Icon></NavigationViewItem>
-                <NavigationViewItem Content="Feature 2" Tag="feature2"><NavigationViewItem.Icon><FontIcon Glyph="&#xE9D9;"/></NavigationViewItem.Icon></NavigationViewItem>
-                <NavigationViewItem Content="Feature 3" Tag="feature3"><NavigationViewItem.Icon><FontIcon Glyph="&#xE72E;"/></NavigationViewItem.Icon></NavigationViewItem>
-                <NavigationViewItem Content="Feature 4" Tag="feature4"><NavigationViewItem.Icon><FontIcon Glyph="&#xE71D;"/></NavigationViewItem.Icon></NavigationViewItem>
-                <NavigationViewItemSeparator/>
-                <NavigationViewItem Content="Settings" Tag="settings"><NavigationViewItem.Icon><FontIcon Glyph="&#xE713;"/></NavigationViewItem.Icon></NavigationViewItem>
-                <NavigationViewItem Content="About Raptor" Tag="about"><NavigationViewItem.Icon><FontIcon Glyph="&#xE946;"/></NavigationViewItem.Icon></NavigationViewItem>
+                <NavigationViewItem Content="Overview" Tag="overview"/>
+                <NavigationViewItem Content="Feature 1" Tag="feature1"/>
+                <NavigationViewItem Content="Feature 2" Tag="feature2"/>
+                <NavigationViewItem Content="Feature 3" Tag="feature3"/>
+                <NavigationViewItem Content="Feature 4" Tag="feature4"/>
+                <NavigationViewItem Content="Settings" Tag="settings"/>
+                <NavigationViewItem Content="About Raptor" Tag="about"/>
             </NavigationView.MenuItems>
-            <NavigationView.Header>
-                <Border Padding="24,16,24,10" Background="Transparent"><StackPanel Spacing="2">
-                    <TextBlock Text="RAPTOR" FontSize="11" CharacterSpacing="260" FontWeight="SemiBold" Foreground="#FF9EABC1"/>
-                    <TextBlock Text="by Shefo Apps" FontSize="11" Foreground="#FF778398"/>
-                </StackPanel></Border>
-            </NavigationView.Header>
-            <NavigationView.Content><Frame x:Name="ContentFrame" IsNavigationStackEnabled="False"/></NavigationView.Content>
+            <NavigationView.Content>
+                <Frame x:Name="ContentFrame" IsNavigationStackEnabled="False"/>
+            </NavigationView.Content>
         </NavigationView>
     </Grid>
 </Window>
