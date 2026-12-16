@@ -108,7 +108,7 @@ public sealed class StorageHunterService
                 results.Add(new StorageEntry { Name = "Recycle Bin", Description = "Deleted files awaiting permanent removal · empty only after review", Path = "shell:RecycleBinFolder", Category = "Recycle Bin", SizeBytes = recycleBinSize, IsRecycleBin = true, CanClean = true, Risk = "Permanent deletion after confirmation" });
 
             var updateCache = Path.Combine(windows, "SoftwareDistribution", "Download");
-            if (Directory.Exists(updateCache))
+            if (Directory.Exists(updateCache) && !IsReparsePoint(updateCache))
             {
                 var size = GetDirectorySize(updateCache, cancellationToken);
                 if (size > 0)
