@@ -57,9 +57,10 @@
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                 <TextBlock x:Name="HibernateStatus" Text="Hibernate status unavailable" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
                 <Button x:Name="HibernateButton" Content="Disable Hibernate" Click="Hibernate_Click"/>
+                <Button Content="Empty Recycle Bin" Click="EmptyRecycleBin_Click"/>
               </StackPanel>
             </Grid>
-            <TextBlock Text="Pagefile and Swapfile are listed for analysis. Restore Points, Windows.old, Component Store and Reserved Storage are reserved for a future analysis-only update. No changes are made to them." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+            <TextBlock Text="Pagefile, Swapfile, Windows.old and Recycle Bin are listed in scan results. Restore Points, Component Store and Reserved Storage remain analysis-only: Raptor will not delete recovery snapshots or Windows-managed component files." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
           </StackPanel>
         </Border>
 
