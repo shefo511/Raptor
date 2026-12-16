@@ -10,6 +10,7 @@ public sealed partial class SettingsPage : Page
     public SettingsPage()
     {
         InitializeComponent();
+        SettingsCategories.SelectedIndex = 0;
         LightModeButton.IsChecked = AppearanceManager.Current.Mode == "Light";
         DarkModeButton.IsChecked = AppearanceManager.Current.Mode == "Dark";
         for (var i = 0; i < ThemeSelector.Items.Count; i++)

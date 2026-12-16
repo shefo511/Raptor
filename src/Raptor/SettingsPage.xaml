@@ -4,7 +4,7 @@
     <Grid.ColumnDefinitions><ColumnDefinition Width="195" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
     <StackPanel Grid.Column="0" Spacing="12">
       <TextBlock Text="SETTINGS" FontSize="11" CharacterSpacing="150" FontWeight="SemiBold" Foreground="{ThemeResource TextTertiaryBrush}" Margin="10,4" />
-      <ListView x:Name="SettingsCategories" SelectionChanged="SettingsCategories_SelectionChanged" SelectedIndex="0" Background="Transparent" BorderThickness="0">
+      <ListView x:Name="SettingsCategories" SelectionChanged="SettingsCategories_SelectionChanged" Background="Transparent" BorderThickness="0">
         <ListViewItem Tag="appearance" Padding="12,10"><StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE790;" /><TextBlock Text="Appearance" /></StackPanel></ListViewItem>
         <ListViewItem Tag="updates" Padding="12,10"><StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE895;" /><TextBlock Text="Updates" /></StackPanel></ListViewItem>
       </ListView>
