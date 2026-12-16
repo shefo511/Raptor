@@ -10,9 +10,9 @@
 - Purpose: Help users review and manage unnecessary built-in Windows components and defaults.
 
 ## Current phase
-Storage Hunter v0.2.1 UI refresh is being developed on feature/storage-hunter-ui-v2. The page is being reorganized into Backup, Options and Clean tabs, with expandable folder previews and cleanup categories. All requested UI changes are committed together; CI validation and manual Windows testing are pending.
+Storage Hunter v0.2.2 is being developed on feature/storage-hunter-admin-cleanup. Raptor now requests administrator approval at every launch. Windows Update download cache is selectable for cleanup using a service-aware routine that restores previously running services. The UI remains organized into Backup, Options and Clean tabs. CI validation and manual Windows testing are pending.
 
-Release v0.1.2 contains the setup installer, full/delta Velopack packages, portable ZIP, and update feed. The foundation release includes categorized Settings, explicit Apply behavior, refined typography, and short event-driven UI animations. Storage Hunter v0.2.0 is published; v0.2.1 is the next UI refinement.
+Release v0.1.2 contains the setup installer, full/delta Velopack packages, portable ZIP, and update feed. The foundation release includes categorized Settings, explicit Apply behavior, refined typography, and short event-driven UI animations. Storage Hunter v0.2.1 is published; v0.2.2 is the next elevated-cleanup release.
 
 ## Deployment configuration
 Keep these settings aligned for the unpackaged, self-contained WinUI 3 application:
@@ -31,12 +31,12 @@ Keep these settings aligned for the unpackaged, self-contained WinUI 3 applicati
 
 ## Current application structure
 - Overview
-- Storage Hunter (Feature 1; v0.2.1 UI refresh in progress)
+- Storage Hunter (Feature 1; v0.2.2 elevated cleanup in progress)
 - Feature 2–4 (placeholders)
 - Settings: Appearance, Updates
 - About Raptor
 
-Appearance preferences are staged until Apply is pressed and then stored locally. Updates uses Velopack. Storage Hunter v0.2.1 separates personal-folder backup, space-saving options and cleanup into tabs. Personal folders are expandable and show their contents in place; cleanup categories are expandable and support Select All. Recycle Bin operations are scoped to C: and require confirmation. Home feature cards navigate to their pages. Backup remains copy-only and SHA-256 verified. Remaining feature pages are placeholders.
+Appearance preferences are staged until Apply is pressed and then stored locally. Updates uses Velopack. Storage Hunter separates personal-folder backup, space-saving options and cleanup into tabs. Personal folders are expandable and show their contents in place; cleanup categories are expandable and support Select All. Recycle Bin operations are scoped to C: and require confirmation. Home feature cards navigate to their pages. Backup remains copy-only and SHA-256 verified. Remaining feature pages are placeholders.
 
 ## Visual and performance decisions
 - Use Segoe UI Variable Text and Display for clear Windows-native typography.
@@ -46,12 +46,12 @@ Appearance preferences are staged until Apply is pressed and then stored locally
 - Target the stated baseline of 8 GB RAM, 4 CPU cores, and 2 GB VRAM; validate on physical hardware when available.
 
 ## Build and release status
-- Latest published release: https://github.com/shefo511/Raptor/releases/tag/v0.2.0
+- Latest published release before current work: https://github.com/shefo511/Raptor/releases/tag/v0.2.1
 - Latest verified main build before Storage Hunter: https://github.com/shefo511/Raptor/actions/runs/49854836608 (Build #76 succeeded).
-- Storage Hunter UI branch: feature/storage-hunter-ui-v2; target version 0.2.1.
+- Current branch: feature/storage-hunter-admin-cleanup; target version 0.2.2.
 - Successful Windows x64 build and startup smoke test: https://github.com/shefo511/Raptor/actions/runs/49873908150 (Build #84).
 - Previous Storage Hunter integration PR #2 was merged. The v0.2.1 UI refresh is being prepared on feature/storage-hunter-ui-v2.
-- CI validation for the v0.2.1 UI refresh is pending; manual drive backup/cleanup and UAC validation remain required.
+- v0.2.1 UI refresh was merged and published. v0.2.2 administrator-required launch and Windows Update cache cleanup are pending CI and manual Windows validation.
 
 ## Working rules
 - Treat the repository and current main branch as the source of truth.
