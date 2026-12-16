@@ -12,6 +12,7 @@ public sealed class StorageEntry
     public long SizeBytes { get; init; }
     public bool CanClean { get; init; }
     public bool CanBackup { get; init; }
+    public bool IsRecycleBin { get; init; }
     public string Risk { get; init; } = "Review";
     public bool IsSelected { get; set; }
     public string SizeLabel => FormatSize(SizeBytes);
@@ -89,6 +90,17 @@ public sealed class StorageHunterService
                 if (size > 0)
                     results.Add(new StorageEntry { Name = name, Description = path, Path = path, Category = category, SizeBytes = size, CanClean = true, Risk = "Review before cleaning" });
             }
+
+            var windowsOld = Path.Combine(SystemDrive, "Windows.old");
+            if (Directory.Exists(windowsOld) && !IsReparsePoint(windowsOld))
+            {
+                var size = GetDirectorySize(windowsOld, cancellationToken);
+                results.Add(new StorageEntry { Name = "Windows.old", Description = "Previous Windows installation · deleting removes rollback option", Path = windowsOld, Category = "Windows recovery", SizeBytes = size, Risk = "Review carefully · rollback data" });
+            }
+
+            var recycleBinSize = GetRecycleBinSizeBytes();
+            if (recycleBinSize > 0)
+                results.Add(new StorageEntry { Name = "Recycle Bin", Description = "Deleted files awaiting permanent removal · empty only after review", Path = "shell:RecycleBinFolder", Category = "Recycle Bin", SizeBytes = recycleBinSize, IsRecycleBin = true, Risk = "Permanent deletion after confirmation" });
 
             var updateCache = Path.Combine(windows, "SoftwareDistribution", "Download");
             if (Directory.Exists(updateCache))
@@ -269,6 +281,40 @@ public sealed class StorageHunterService
         }
         return removed;
     }
+
+    public long GetRecycleBinSizeBytes()
+    {
+        try
+        {
+            var info = new SHQUERYRBINFO { cbSize = (uint)Marshal.SizeOf<SHQUERYRBINFO>() };
+            return SHQueryRecycleBin(null, ref info) == 0 ? (long)info.i64Size : 0;
+        }
+        catch { return 0; }
+    }
+
+    public Task EmptyRecycleBinAsync()
+    {
+        return Task.Run(() =>
+        {
+            const uint flags = 0x00000001 | 0x00000002 | 0x00000004; // no confirmation, no progress UI, no sound; caller confirms first
+            var result = SHEmptyRecycleBin(IntPtr.Zero, null, flags);
+            if (result != 0) Marshal.ThrowExceptionForHR(result);
+        });
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SHQUERYRBINFO
+    {
+        public uint cbSize;
+        public long i64Size;
+        public long i64NumItems;
+    }
+
+    [DllImport("Shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern int SHQueryRecycleBin(string? pszRootPath, ref SHQUERYRBINFO pSHQueryRBInfo);
+
+    [DllImport("Shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern int SHEmptyRecycleBin(IntPtr hwnd, string? pszRootPath, uint dwFlags);
 
     public bool IsHibernateEnabled() => File.Exists(Path.Combine(SystemDrive, "hiberfil.sys"));
 
