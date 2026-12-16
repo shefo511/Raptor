@@ -10,7 +10,7 @@
 - Purpose: Help users review and manage unnecessary built-in Windows components and defaults.
 
 ## Current phase
-Storage Hunter v0.2.0 implemented on feature/storage-hunter; GitHub Actions Build #84 and startup smoke test passed. Manual feature interaction validation pending.
+Storage Hunter v0.2.0 extended on feature/storage-hunter; CI build and startup smoke test pending after Recycle Bin integration. Manual feature interaction validation pending.
 
 Release v0.1.2 contains the setup installer, full/delta Velopack packages, portable ZIP, and update feed. The foundation release includes categorized Settings, explicit Apply behavior, refined typography, and short event-driven UI animations. Storage Hunter is the first functional Windows-management feature under implementation.
 
@@ -36,7 +36,7 @@ Keep these settings aligned for the unpackaged, self-contained WinUI 3 applicati
 - Settings: Appearance, Updates
 - About Raptor
 
-Appearance preferences are staged until Apply is pressed and then stored locally. Updates uses Velopack. Storage Hunter scans C:, copies selected personal folders to another fixed partition with SHA-256 verification, cleans selected temporary/cache locations, and controls Hibernate. Remaining feature pages are placeholders.
+Appearance preferences are staged until Apply is pressed and then stored locally. Updates uses Velopack. Storage Hunter scans C:, copies selected personal folders to another fixed partition with SHA-256 verification, cleans selected temporary/cache locations, controls Hibernate, reports Windows.old and Recycle Bin usage, and offers a separately confirmed Recycle Bin empty action. Restore Points, Component Store and Reserved Storage remain protected/analysis-only. Remaining feature pages are placeholders.
 
 ## Visual and performance decisions
 - Use Segoe UI Variable Text and Display for clear Windows-native typography.
