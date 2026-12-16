@@ -10,7 +10,7 @@
 - Purpose: Help users review and manage unnecessary built-in Windows components and defaults.
 
 ## Current phase
-Storage Hunter feature implementation on feature/storage-hunter; v0.2.0 Windows x64 build and runtime validation pending.
+Storage Hunter v0.2.0 implemented on feature/storage-hunter; GitHub Actions Build #84 and startup smoke test passed. Manual feature interaction validation pending.
 
 Release v0.1.2 contains the setup installer, full/delta Velopack packages, portable ZIP, and update feed. The foundation release includes categorized Settings, explicit Apply behavior, refined typography, and short event-driven UI animations. Storage Hunter is the first functional Windows-management feature under implementation.
 
@@ -49,7 +49,9 @@ Appearance preferences are staged until Apply is pressed and then stored locally
 - Latest published release: https://github.com/shefo511/Raptor/releases/tag/v0.1.2
 - Latest verified main build before Storage Hunter: https://github.com/shefo511/Raptor/actions/runs/49854836608 (Build #76 succeeded).
 - Storage Hunter branch: feature/storage-hunter; version 0.2.0.
-- Feature branch build and startup smoke test are pending; do not claim runtime success until verified.
+- Successful Windows x64 build and startup smoke test: https://github.com/shefo511/Raptor/actions/runs/49873908150 (Build #84).
+- Draft integration PR: https://github.com/shefo511/Raptor/pull/2.
+- Artifact `Raptor-Windows-x64-Build` uploaded; manual drive backup/cleanup and UAC validation still required.
 
 ## Working rules
 - Treat the repository and current main branch as the source of truth.
