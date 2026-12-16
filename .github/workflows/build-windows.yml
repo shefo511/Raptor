@@ -33,6 +33,14 @@ jobs:
           Start-Sleep -Seconds 12
           $process.Refresh()
           if ($process.HasExited) {
+            $since = (Get-Date).AddMinutes(-3)
+            $events = Get-WinEvent -FilterHashtable @{ LogName = "Application"; StartTime = $since } -ErrorAction SilentlyContinue |
+              Where-Object { $_.ProviderName -in @("Application Error", "Windows Error Reporting", "Microsoft-Windows-Immersive-Shell") } |
+              Select-Object -First 12 TimeCreated, ProviderName, Id, Message
+            Write-Host "Recent Windows application events:"
+            $events | Format-List | Out-String | Write-Host
+            $startupLog = Join-Path $env:LOCALAPPDATA "Raptor\Logs\startup.log"
+            if (Test-Path $startupLog) { Get-Content $startupLog | Write-Host }
             throw "Raptor exited during the startup smoke test with code $($process.ExitCode)."
           }
           Stop-Process -Id $process.Id -Force
