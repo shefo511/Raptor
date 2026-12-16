@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - "fix/**"
+      - "feature/**"
   workflow_dispatch:
 concurrency:
   group: raptor-${{ github.ref }}
