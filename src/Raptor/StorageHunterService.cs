@@ -14,6 +14,7 @@ public sealed class StorageEntry
     public bool CanClean { get; init; }
     public bool CanBackup { get; init; }
     public bool IsRecycleBin { get; init; }
+    public bool IsWindowsUpdateCache { get; init; }
     public IReadOnlyList<string> PreviewItems { get; init; } = Array.Empty<string>();
     public string Risk { get; init; } = "Review";
     public bool IsSelected { get; set; }
@@ -111,7 +112,7 @@ public sealed class StorageHunterService
             {
                 var size = GetDirectorySize(updateCache, cancellationToken);
                 if (size > 0)
-                    results.Add(new StorageEntry { Name = "Windows Update download cache", Description = "Managed by Windows Update · not directly deleted", Path = updateCache, Category = "Windows components", SizeBytes = size, Risk = "Windows-managed" });
+                    results.Add(new StorageEntry { Name = "Windows Update download cache", Description = "Stops Windows Update services temporarily, clears downloaded update payloads, then restores services.", Path = updateCache, Category = "Windows Update", SizeBytes = size, CanClean = true, IsWindowsUpdateCache = true, Risk = "Safe cleanup · downloaded payloads only" });
             }
 
             foreach (var fileName in new[] { "hiberfil.sys", "pagefile.sys", "swapfile.sys", "MEMORY.DMP" })
@@ -240,6 +241,11 @@ public sealed class StorageHunterService
             {
                 await EmptyRecycleBinAsync();
                 freed += entry.SizeBytes;
+                continue;
+            }
+            if (entry.IsWindowsUpdateCache)
+            {
+                freed += await WindowsUpdateCacheCleaner.CleanAsync(entry.Path, cancellationToken);
                 continue;
             }
             if (!IsOnSystemDrive(entry.Path) || !Directory.Exists(entry.Path)) continue;
