@@ -54,11 +54,31 @@ jobs:
           $version = $project.Project.PropertyGroup.Version
           if (-not $version) { throw "Version is missing from Raptor.csproj" }
           "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Check whether this version is already released
+        id: release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "v${{ steps.version.outputs.version }}"
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          $releaseExists = ($LASTEXITCODE -eq 0)
+          $global:LASTEXITCODE = 0
+          if ($releaseExists) {
+            "publish=false" >> $env:GITHUB_OUTPUT
+            Write-Host "Release $tag already exists; skipping immutable Velopack packaging and installer publication."
+          } else {
+            "publish=true" >> $env:GITHUB_OUTPUT
+            Write-Host "Release $tag does not exist; packaging and publication are required."
+          }
       - name: Install Velopack CLI
+        if: steps.release.outputs.publish == 'true'
         run: dotnet tool install --global vpk --version 1.2.161
       - name: Install Inno Setup
+        if: steps.release.outputs.publish == 'true'
         run: choco install innosetup --no-progress -y
       - name: Download previous release for delta generation
+        if: steps.release.outputs.publish == 'true'
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -73,27 +93,11 @@ jobs:
             Write-Host "No previous release exists; creating the first full package."
           }
       - name: Build Velopack packages
+        if: steps.release.outputs.publish == 'true'
         shell: pwsh
         run: |
           vpk pack --packId ShefoApps.Raptor --packVersion "${{ steps.version.outputs.version }}" --packDir publish --mainExe Raptor.exe --packTitle "Raptor" --channel win --runtime win-x64 --icon src/Raptor/Assets/Raptor.ico --shortcuts StartMenuRoot --outputDir Releases
           if ($LASTEXITCODE -ne 0) { throw "Velopack packaging failed." }
-      - name: Check whether this version is already released
-        id: release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          $tag = "v${{ steps.version.outputs.version }}"
-          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
-          $releaseExists = ($LASTEXITCODE -eq 0)
-          $global:LASTEXITCODE = 0
-          if ($releaseExists) {
-            "publish=false" >> $env:GITHUB_OUTPUT
-            Write-Host "Release $tag already exists; refreshing the custom installer."
-          } else {
-            "publish=true" >> $env:GITHUB_OUTPUT
-            Write-Host "Release $tag will be published."
-          }
       - name: Publish Velopack update feed
         if: github.ref == 'refs/heads/main' && steps.release.outputs.publish == 'true'
         shell: pwsh
@@ -103,6 +107,7 @@ jobs:
           vpk upload github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --outputDir Releases --channel win --token $env:GITHUB_TOKEN --publish --releaseName "Raptor ${{ steps.version.outputs.version }}" --tag "v${{ steps.version.outputs.version }}" --targetCommitish $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { throw "Publishing the GitHub release failed." }
       - name: Build the custom setup wizard
+        if: steps.release.outputs.publish == 'true'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path InstallerPayload, dist | Out-Null
@@ -114,7 +119,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Custom Raptor installer compilation failed." }
           if (-not (Test-Path "dist\Raptor-Setup.exe")) { throw "Custom Raptor installer was not generated." }
       - name: Publish custom installer
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.release.outputs.publish == 'true'
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -129,8 +134,9 @@ jobs:
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: Raptor-Windows-x64-Installer-and-Updates
+          name: Raptor-Windows-x64-Build
           path: |
+            publish/**
             Releases/*
             dist/Raptor-Setup.exe
           if-no-files-found: error
