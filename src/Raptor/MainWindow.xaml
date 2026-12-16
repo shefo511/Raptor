@@ -3,7 +3,7 @@
   <NavigationView x:Name="RootNavigation" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed" IsSettingsVisible="False" IsPaneToggleButtonVisible="True" OpenPaneLength="250" CompactPaneLength="60" SelectionChanged="RootNavigation_SelectionChanged" Background="Transparent" Foreground="{ThemeResource NavigationTextBrush}">
    <NavigationView.MenuItems>
     <NavigationViewItem Content="Home" Tag="overview"><NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon></NavigationViewItem><NavigationViewItemSeparator />
-    <NavigationViewItem Content="Storage Hunter" Tag="feature1"><NavigationViewItem.Icon><FontIcon Glyph="&#xE90F;" /></NavigationViewItem.Icon></NavigationViewItem>
+    <NavigationViewItem Content="Storage Hunter" Tag="feature1"><NavigationViewItem.Icon><FontIcon Glyph="&#xE964;" /></NavigationViewItem.Icon></NavigationViewItem>
     <NavigationViewItem Content="Feature 2" Tag="feature2"><NavigationViewItem.Icon><FontIcon Glyph="&#xE72E;" /></NavigationViewItem.Icon></NavigationViewItem>
     <NavigationViewItem Content="Feature 3" Tag="feature3"><NavigationViewItem.Icon><FontIcon Glyph="&#xE713;" /></NavigationViewItem.Icon></NavigationViewItem>
     <NavigationViewItem Content="Feature 4" Tag="feature4"><NavigationViewItem.Icon><FontIcon Glyph="&#xE71D;" /></NavigationViewItem.Icon></NavigationViewItem><NavigationViewItemSeparator />
