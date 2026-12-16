@@ -52,6 +52,11 @@ jobs:
           Stop-Process -Id $process.Id -Force
       - name: Publish the LocalSystem privileged service
         run: dotnet publish src/Raptor.PrivilegedService/Raptor.PrivilegedService.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o InstallerPayload/PrivilegedService
+      - name: Bundle the privileged service with Raptor
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "publish\PrivilegedService" | Out-Null
+          Copy-Item "InstallerPayload\PrivilegedService\*" "publish\PrivilegedService\" -Recurse -Force
       - name: Read application version
         id: version
         shell: pwsh

@@ -182,7 +182,7 @@ public sealed partial class StorageHunterPage : Page
             var systemSamples = new List<string>();
             string? systemRetryNotice = null;
 
-            if (removed.SkippedItems > 0)
+            if (removed.HasAccessDenied)
             {
                 var retryTargets = selected
                     .Select(GetPrivilegedCleanupTarget)

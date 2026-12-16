@@ -10,7 +10,7 @@
 - Purpose: Help users review and manage unnecessary built-in Windows components and defaults.
 
 ## Current phase
-Storage Hunter v0.2.3 is the latest published release. Work for v0.2.4 adds a protected LocalSystem service for explicitly approved cleanup retries, fixes duplicate parent-directory errors, and improves DPI/layout rendering. The service accepts only allowlisted User Temp and Windows Temp cleanup requests from elevated administrators through a restricted named pipe. It never accepts arbitrary commands or paths, takes ownership, changes ACLs, or force-unlocks files. The custom setup installs the service under Program Files. CI and real Windows 11 service/cleanup testing are pending.
+Storage Hunter v0.2.3 is the latest published release. Work for v0.2.4 adds a protected LocalSystem service for explicitly approved cleanup retries, fixes duplicate parent-directory errors, and improves DPI/layout rendering. The service accepts only allowlisted User Temp and Windows Temp cleanup requests from elevated administrators through a restricted named pipe. It never accepts arbitrary commands or paths, takes ownership, changes ACLs, or force-unlocks files. The elevated app bootstraps the service into Program Files, refreshes its binary from the Velopack-bundled payload after updates, and removes it through the Velopack pre-uninstall hook. CI and real Windows 11 service/cleanup testing are pending.
 
 Release v0.1.2 contains the setup installer, full/delta Velopack packages, portable ZIP, and update feed. The foundation release includes categorized Settings, explicit Apply behavior, refined typography, and short event-driven UI animations. Storage Hunter v0.2.1 is published; v0.2.2 is the next elevated-cleanup release.
 
@@ -69,7 +69,7 @@ Appearance preferences are staged until Apply is pressed and then stored locally
 - Runs as LocalSystem; named pipe `Raptor.Privileged.v1` grants access only to LocalSystem and elevated Administrators.
 - Current allowlist: clean the caller's profile `AppData\\Local\\Temp` or Windows `Temp`. Request contains an operation and target identifier, never an arbitrary path or shell command.
 - Service binary is delivered by the custom setup. Velopack app updates do not currently update the service binary; the custom setup must be rerun when service updates are needed.
-- The service's `--uninstall` command is available for administrative removal; service uninstall integration with the app uninstaller remains future work.
+- The service's `--uninstall` command is available for administrative removal and is invoked by the app's Velopack pre-uninstall hook.
 
 ## Conversation handoff
 For a new Raptor conversation, read this file and ROADMAP.md, then inspect recent commits and Actions status.
