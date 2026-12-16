@@ -150,6 +150,34 @@ public sealed partial class StorageHunterPage : Page
         RefreshDriveSummary();
     }
 
+    private async void EmptyRecycleBin_Click(object sender, RoutedEventArgs e)
+    {
+        var size = _service.GetRecycleBinSizeBytes();
+        if (size <= 0)
+        {
+            await ShowMessageAsync("Recycle Bin is empty", "There are no items available to remove, or Windows did not provide the current size.");
+            return;
+        }
+
+        var confirm = await ConfirmAsync("Permanently empty Recycle Bin?",
+            $"This permanently deletes all items currently in the Windows Recycle Bin. They will not be recoverable from the Recycle Bin afterward. Raptor will not touch any other folder. Estimated size: {StorageEntry.FormatSize(size)}.");
+        if (confirm != ContentDialogResult.Primary) return;
+
+        try
+        {
+            StatusText.Text = "Emptying Recycle Bin…";
+            await _service.EmptyRecycleBinAsync();
+            StatusText.Text = "Recycle Bin emptied.";
+            await ShowMessageAsync("Recycle Bin emptied", "Windows completed the Recycle Bin operation.");
+            await Scan_Click_RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Unable to empty Recycle Bin: {ex.Message}";
+            await ShowMessageAsync("Recycle Bin operation failed", ex.Message);
+        }
+    }
+
     private async void Hibernate_Click(object sender, RoutedEventArgs e)
     {
         var enabling = !_hibernateEnabled;
