@@ -99,6 +99,9 @@ public sealed class StorageHunterService
                 results.Add(new StorageEntry { Name = "Windows.old", Description = "Previous Windows installation · deleting removes rollback option", Path = windowsOld, Category = "Windows recovery", SizeBytes = size, Risk = "Review carefully · rollback data" });
             }
 
+            foreach (var largeFile in FindLargeFiles(userRoot, 256L * 1024 * 1024, 100, cancellationToken))
+                results.Add(new StorageEntry { Name = Path.GetFileName(largeFile.Path), Description = largeFile.Path, Path = largeFile.Path, Category = "Large personal files", SizeBytes = largeFile.Size, Risk = "Review manually · no delete action" });
+
             var recycleBinSize = GetRecycleBinSizeBytes();
             if (recycleBinSize > 0)
                 results.Add(new StorageEntry { Name = "Recycle Bin", Description = "Deleted files awaiting permanent removal · empty only after review", Path = "shell:RecycleBinFolder", Category = "Recycle Bin", SizeBytes = recycleBinSize, IsRecycleBin = true, Risk = "Permanent deletion after confirmation" });
@@ -348,6 +351,41 @@ public sealed class StorageHunterService
     {
         try { return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0; }
         catch { return true; }
+    }
+
+    private static IReadOnlyList<(string Path, long Size)> FindLargeFiles(string userRoot, long minimumBytes, int limit, CancellationToken token)
+    {
+        var found = new List<(string Path, long Size)>();
+        var pending = new Stack<string>();
+        foreach (var name in PersonalFolderNames)
+        {
+            var folder = Path.Combine(userRoot, name);
+            if (Directory.Exists(folder) && !IsReparsePoint(folder)) pending.Push(folder);
+        }
+
+        while (pending.Count > 0 && found.Count < limit)
+        {
+            token.ThrowIfCancellationRequested();
+            var current = pending.Pop();
+            try
+            {
+                foreach (var file in Directory.EnumerateFiles(current))
+                {
+                    token.ThrowIfCancellationRequested();
+                    try
+                    {
+                        if (IsReparsePoint(file)) continue;
+                        var length = new FileInfo(file).Length;
+                        if (length >= minimumBytes) found.Add((file, length));
+                    }
+                    catch { }
+                }
+                foreach (var directory in Directory.EnumerateDirectories(current))
+                    if (!IsReparsePoint(directory)) pending.Push(directory);
+            }
+            catch { }
+        }
+        return found.OrderByDescending(x => x.Size).Take(limit).ToList();
     }
 
     private static long GetDirectorySize(string path, CancellationToken token)
