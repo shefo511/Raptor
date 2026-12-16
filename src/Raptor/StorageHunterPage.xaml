@@ -1,0 +1,99 @@
+<Page x:Class="Raptor.StorageHunterPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="Transparent">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <Border Padding="30,26,30,40" MaxWidth="1120" HorizontalAlignment="Left">
+      <StackPanel Spacing="22">
+        <StackPanel Spacing="5">
+          <TextBlock Text="RAPTOR · FEATURE 01" FontSize="10" CharacterSpacing="150" FontWeight="SemiBold" Foreground="{ThemeResource TextTertiaryBrush}"/>
+          <TextBlock Text="Storage Hunter" FontFamily="Segoe UI Variable Display" FontSize="34" Foreground="{ThemeResource TextPrimaryBrush}"/>
+          <TextBlock Text="Find what's using your system drive, reclaim safe space, and move personal files without losing them." FontSize="14" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="22" Padding="22">
+          <Grid ColumnSpacing="18">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel Spacing="8">
+              <TextBlock Text="SYSTEM DRIVE" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
+              <TextBlock x:Name="DriveTitle" Text="C: · Scanning not started" FontFamily="Segoe UI Variable Display" FontSize="23" Foreground="{ThemeResource TextPrimaryBrush}"/>
+              <TextBlock x:Name="DriveDetails" Text="Run a scan to inspect storage usage." FontSize="13" Foreground="{ThemeResource TextSecondaryBrush}"/>
+              <ProgressBar x:Name="DriveUsageBar" Height="7" Maximum="100" Value="0" IsIndeterminate="False"/>
+            </StackPanel>
+            <Button x:Name="ScanButton" Grid.Column="1" Content="Scan C:" VerticalAlignment="Center" Click="Scan_Click" MinWidth="112"/>
+          </Grid>
+        </Border>
+
+        <Grid ColumnSpacing="14">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="18">
+            <StackPanel Spacing="7">
+              <FontIcon Glyph="&#xE8B7;" FontSize="20" Foreground="{ThemeResource AccentBrush}"/>
+              <TextBlock Text="Personal file backup" FontSize="17" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+              <TextBlock Text="Copy Downloads, Desktop, Documents and other personal folders to another fixed partition. Files are SHA-256 verified; originals stay untouched." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+              <ComboBox x:Name="BackupDriveCombo" Header="Backup destination" PlaceholderText="Choose another partition" DisplayMemberPath="Label" Margin="0,6,0,0"/>
+              <Button Content="Copy selected folders" HorizontalAlignment="Left" Click="Backup_Click"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="18">
+            <StackPanel Spacing="7">
+              <FontIcon Glyph="&#xE74D;" FontSize="20" Foreground="{ThemeResource AccentBrush}"/>
+              <TextBlock Text="Temporary file cleanup" FontSize="17" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+              <TextBlock Text="Review temporary files and selected caches. Locked files are skipped; Windows-managed components are never directly removed." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+              <Button Content="Clean selected items" HorizontalAlignment="Left" Click="Clean_Click" Margin="0,6,0,0"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="18">
+          <StackPanel Spacing="12">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel Spacing="3">
+                <TextBlock Text="SYSTEM STORAGE" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
+                <TextBlock Text="Windows features & reserved files" FontFamily="Segoe UI Variable Display" FontSize="20" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                <TextBlock Text="These files are analyzed separately because changing them can affect Windows behavior." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                <TextBlock x:Name="HibernateStatus" Text="Hibernate status unavailable" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                <Button x:Name="HibernateButton" Content="Disable Hibernate" Click="Hibernate_Click"/>
+              </StackPanel>
+            </Grid>
+            <TextBlock Text="Pagefile, Swapfile, Restore Points, Windows.old, Component Store and Reserved Storage are analysis-only in this first implementation. No automatic changes are made to them." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+
+        <StackPanel Spacing="10">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel Spacing="3">
+              <TextBlock Text="SCAN RESULTS" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
+              <TextBlock Text="Review before taking action" FontFamily="Segoe UI Variable Display" FontSize="21" Foreground="{ThemeResource TextPrimaryBrush}"/>
+            </StackPanel>
+            <TextBlock x:Name="ResultsSummary" Grid.Column="1" Text="No scan yet" VerticalAlignment="Bottom" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}"/>
+          </Grid>
+          <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="8">
+            <ListView x:Name="ResultsList" SelectionMode="None" IsItemClickEnabled="False" MaxHeight="460">
+              <ListView.ItemTemplate>
+                <DataTemplate>
+                  <Grid Padding="9,7" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                      <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding Risk}" FontSize="10" Foreground="{ThemeResource TextTertiaryBrush}"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding SizeLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                  </Grid>
+                </DataTemplate>
+              </ListView.ItemTemplate>
+            </ListView>
+          </Border>
+        </StackPanel>
+        <TextBlock x:Name="StatusText" Text="Ready. Scan C: to begin." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+        <TextBlock Text="Safety: Storage Hunter never deletes personal files. Backup is copy-only, verified, and excludes Windows shortcuts and reparse points." FontSize="11" Foreground="{ThemeResource TextTertiaryBrush}" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+  </ScrollViewer>
+</Page>
