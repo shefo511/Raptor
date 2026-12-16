@@ -18,7 +18,7 @@ This roadmap tracks agreed project scope. A placeholder is not an implemented fe
 
 | Slot | Status | Scope |
 |---|---|---|
-| Feature 1 — Storage Hunter | In development; CI pending | C: storage analysis, verified copy-only personal-folder backup to another fixed partition, safe temporary/cache cleanup, and Hibernate control. Pagefile/swapfile, Restore Points, Windows.old, Component Store and Reserved Storage are analysis-only or deferred. |
+| Feature 1 — Storage Hunter | In development; CI pending | C: storage analysis, verified copy-only personal-folder backup to another local partition or removable drive, safe temporary/cache cleanup, and Hibernate control. Pagefile/swapfile, Restore Points, Windows.old, Component Store and Reserved Storage are analysis-only or deferred. |
 | Feature 2 | Placeholder | Not yet defined |
 | Feature 3 | Placeholder | Not yet defined |
 | Feature 4 | Placeholder | Not yet defined |
