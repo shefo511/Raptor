@@ -13,9 +13,9 @@
 
 ## Current phase
 
-**Foundation / Windows x64 runtime startup verified; v0.1.1 installer released.**
+**Foundation / Windows x64 runtime startup verified; Apple-inspired appearance system committed; v0.1.2 update build pending.**
 
-The initial WinUI 3 application shell now builds, publishes, and passes the Windows startup smoke test. The custom setup wizard and Velopack update packages are published in GitHub Release `v0.1.1`. No Windows debloating actions have been implemented. This is a foundation release, not a feature-complete product.
+The initial WinUI 3 application shell builds and passes the Windows startup smoke test. GitHub Release `v0.1.1` remains the current published release. The Apple-inspired Liquid Glass appearance system, Light/Dark modes, six accent palettes, local preference persistence, and redesigned Settings-style shell are committed on `main`. Version `0.1.2` is configured for the next update release; its CI build and publication are pending. No Windows debloating actions have been implemented.
 
 ## Root cause and deployment decision
 
@@ -55,7 +55,8 @@ The shell uses a sidebar layout inspired by Apple Settings, with translucent / g
 
 ## Build and release status
 
-- Latest verified workflow run: [Build Raptor #63](https://github.com/shefo511/Raptor/actions/runs/49845037848)
+- Latest verified release workflow run: [Build Raptor #63](https://github.com/shefo511/Raptor/actions/runs/49845037848)
+- Latest appearance build attempt: [Build Raptor #70](https://github.com/shefo511/Raptor/actions/runs/49850326885) (in progress at the time of this update).
 - Run ID: `49845037848`
 - Commit tested: `a5fb19d950d99e11db2e847d26d8fa7f55c808fb`
 - Result: **Succeeded**
@@ -80,9 +81,11 @@ Build workflow: https://github.com/shefo511/Raptor/actions/workflows/build-windo
 
 ## Next actions
 
-1. Install `Raptor-Setup.exe` on a Windows PC and verify the installation experience.
-2. Verify the About-page update check and a real update cycle against a later release.
-3. Continue feature planning in dedicated conversations; implement a feature only after its scope and behavior have been agreed.
+1. Complete CI verification of the appearance system and version `0.1.2`.
+2. Confirm GitHub Release `v0.1.2` includes Velopack full/delta packages and the custom installer.
+3. On a PC with `v0.1.1` installed using `Raptor-Setup.exe`, use About Raptor → Check for updates and validate the delta update.
+4. Review the new Light/Dark themes visually on Windows 11; adjust any rendering issues found.
+5. Continue feature planning in dedicated conversations; implement a feature only after its scope and behavior have been agreed.
 
 ## Working rules
 

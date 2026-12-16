@@ -22,7 +22,7 @@
                             <TextBlock Text="Everything in its place." FontSize="26" FontWeight="Light" Foreground="{ThemeResource TextPrimaryBrush}" />
                             <TextBlock Text="Your workspace is ready. We're building a thoughtful set of tools to help you understand and manage Windows." FontSize="14" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="560" />
                             <Border Background="{ThemeResource AccentSoftBrush}" BorderBrush="{ThemeResource AccentBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="11,6" HorizontalAlignment="Left">
-                                <TextBlock Text="FOUNDATION BUILD  ·  v0.1.1" FontSize="10" CharacterSpacing="70" Foreground="{ThemeResource NavigationSelectedTextBrush}" />
+                                <TextBlock Text="FOUNDATION BUILD  ·  v0.1.2" FontSize="10" CharacterSpacing="70" Foreground="{ThemeResource NavigationSelectedTextBrush}" />
                             </Border>
                         </StackPanel>
                         <Border Grid.Column="1" Width="112" Height="112" CornerRadius="30" Background="{ThemeResource AccentSoftBrush}" BorderBrush="{ThemeResource AccentBorderBrush}" BorderThickness="1" VerticalAlignment="Center">

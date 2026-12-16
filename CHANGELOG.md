@@ -2,6 +2,19 @@
 
 All notable repository changes are recorded here. This project is in its foundation-release stage.
 
+## Unreleased — UI foundation
+
+### Added
+- Rebuilt the application shell with an Apple-inspired Liquid Glass visual language and Windows Settings-style navigation.
+- Added Light and Dark appearance modes with theme-aware foreground, secondary text, surfaces, borders, and navigation colors.
+- Added six coordinated accent palettes: Frost, Ocean, Violet, Rose, Mint, and Graphite.
+- Added local persistence for appearance preferences.
+
+### Changed
+- Redesigned the Overview, Settings, and placeholder pages to use shared theme resources and translucent surfaces.
+- Added a dedicated Appearance settings page; feature placeholders remain non-functional by design.
+- Prepared application version 0.1.2 for the in-app update path. CI verification and release publication are pending.
+
 ## v0.1.1 — 2026-12-16
 
 ### Fixed
