@@ -51,7 +51,7 @@
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <StackPanel Spacing="3">
                 <TextBlock Text="SYSTEM STORAGE" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
-                <TextBlock Text="Windows features & reserved files" FontFamily="Segoe UI Variable Display" FontSize="20" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                <TextBlock Text="Windows features &amp; reserved files" FontFamily="Segoe UI Variable Display" FontSize="20" Foreground="{ThemeResource TextPrimaryBrush}"/>
                 <TextBlock Text="These files are analyzed separately because changing them can affect Windows behavior." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
               </StackPanel>
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
@@ -59,7 +59,7 @@
                 <Button x:Name="HibernateButton" Content="Disable Hibernate" Click="Hibernate_Click"/>
               </StackPanel>
             </Grid>
-            <TextBlock Text="Pagefile, Swapfile, Restore Points, Windows.old, Component Store and Reserved Storage are analysis-only in this first implementation. No automatic changes are made to them." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+            <TextBlock Text="Pagefile and Swapfile are listed for analysis. Restore Points, Windows.old, Component Store and Reserved Storage are reserved for a future analysis-only update. No changes are made to them." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
           </StackPanel>
         </Border>
 
