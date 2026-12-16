@@ -1,7 +1,7 @@
 # Raptor — Project State
 
 > Last updated: 2026-12-16  
-> Source of truth: main plus feature/storage-hunter-ui-v2 until this UI refresh is merged.
+> Source of truth: main.
 
 ## Project identity
 - Product: Raptor
@@ -10,7 +10,7 @@
 - Purpose: Help users review and manage unnecessary built-in Windows components and defaults.
 
 ## Current phase
-Storage Hunter v0.2.2 is being developed on feature/storage-hunter-admin-cleanup. Raptor now requests administrator approval at every launch. Windows Update download cache is selectable for cleanup using a service-aware routine that restores previously running services. The UI remains organized into Backup, Options and Clean tabs. CI validation and manual Windows testing are pending.
+Storage Hunter v0.2.3 is published. Raptor requires administrator approval at every launch. Temp/cache cleanup clears read-only attributes where safe, retries transient I/O failures, and reports skipped paths with concrete errors. Pagefile.sys and Swapfile.sys appear in Options with their current sizes and a safe action to restore Windows automatic pagefile management; neither is directly deleted. Windows Update cache cleanup remains service-aware. Windows x64 CI build, startup smoke test, packaging and release publication passed; actual Windows 11 cleanup behavior still requires manual testing.
 
 Release v0.1.2 contains the setup installer, full/delta Velopack packages, portable ZIP, and update feed. The foundation release includes categorized Settings, explicit Apply behavior, refined typography, and short event-driven UI animations. Storage Hunter v0.2.1 is published; v0.2.2 is the next elevated-cleanup release.
 
@@ -31,7 +31,7 @@ Keep these settings aligned for the unpackaged, self-contained WinUI 3 applicati
 
 ## Current application structure
 - Overview
-- Storage Hunter (Feature 1; v0.2.2 elevated cleanup in progress)
+- Storage Hunter (Feature 1; v0.2.3 published)
 - Feature 2–4 (placeholders)
 - Settings: Appearance, Updates
 - About Raptor
@@ -46,12 +46,12 @@ Appearance preferences are staged until Apply is pressed and then stored locally
 - Target the stated baseline of 8 GB RAM, 4 CPU cores, and 2 GB VRAM; validate on physical hardware when available.
 
 ## Build and release status
-- Latest published release before current work: https://github.com/shefo511/Raptor/releases/tag/v0.2.1
+- Latest published release: https://github.com/shefo511/Raptor/releases/tag/v0.2.3
 - Latest verified main build before Storage Hunter: https://github.com/shefo511/Raptor/actions/runs/49854836608 (Build #76 succeeded).
-- Current branch: feature/storage-hunter-admin-cleanup; target version 0.2.2.
+- Current branch: main; latest version 0.2.3.
 - Successful Windows x64 build and startup smoke test: https://github.com/shefo511/Raptor/actions/runs/49873908150 (Build #84).
 - Previous Storage Hunter integration PR #2 was merged. The v0.2.1 UI refresh is being prepared on feature/storage-hunter-ui-v2.
-- v0.2.1 UI refresh was merged and published. v0.2.2 administrator-required launch and Windows Update cache cleanup are pending CI and manual Windows validation.
+- v0.2.2 administrator-required launch and Windows Update cache cleanup were published. v0.2.3 cleanup reliability and virtual-memory Options were merged and published after successful Windows x64 CI, startup smoke test, Velopack packaging, installer build and release publication. Real Windows 11 cleanup behavior remains to be tested on user hardware.
 
 ## Working rules
 - Treat the repository and current main branch as the source of truth.
