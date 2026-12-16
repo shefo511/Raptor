@@ -24,6 +24,13 @@ internal static class VirtualMemoryManager
         if (!output.Contains("OK", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Windows did not confirm the virtual-memory setting.");
     }
 
+    public static Task DisablePagingFileAsync(CancellationToken cancellationToken = default)
+    {
+        // This operation is executed by the allowlisted LocalSystem service so the
+        // Windows paging-file provider receives the required system privileges.
+        return PrivilegedCleanupClient.DisablePagingFileAsync(cancellationToken);
+    }
+
     private static long GetFileSize(string path)
     {
         try { var info = new FileInfo(Path.GetFullPath(path)); return info.Exists ? info.Length : 0; } catch { return 0; }

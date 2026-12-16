@@ -1,6 +1,7 @@
 using Microsoft.Win32;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using System.Diagnostics;
 using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
@@ -70,21 +71,74 @@ internal sealed class PrivilegedPipeWorker(ILogger<PrivilegedPipeWorker> logger)
         try
         {
             var request = JsonSerializer.Deserialize<PrivilegedRequest>(line);
-            if (request is null || request.Operation != "CleanTemporaryFiles")
+            if (request is null)
                 throw new InvalidOperationException("The requested operation is not allowed.");
 
-            var root = ResolveApprovedRoot(request.Target, clientSid);
-            var result = CleanDirectoryContents(root, token);
-            await writer.WriteLineAsync(JsonSerializer.Serialize(new PrivilegedResponse(
-                true, result.RemovedBytes, result.SkippedItems, result.FailureSamples, null)));
-            logger.LogInformation("SYSTEM cleanup completed for target {Target}: {RemovedBytes} bytes removed, {SkippedItems} skipped.",
-                request.Target, result.RemovedBytes, result.SkippedItems);
+            if (request.Operation == "CleanTemporaryFiles")
+            {
+                var root = ResolveApprovedRoot(request.Target, clientSid);
+                var result = CleanDirectoryContents(root, token);
+                await writer.WriteLineAsync(JsonSerializer.Serialize(new PrivilegedResponse(
+                    true, result.RemovedBytes, result.SkippedItems, result.FailureSamples, null)));
+                logger.LogInformation("SYSTEM cleanup completed for target {Target}: {RemovedBytes} bytes removed, {SkippedItems} skipped.",
+                    request.Target, result.RemovedBytes, result.SkippedItems);
+            }
+            else if (request.Operation == "DisablePagingFile" && string.IsNullOrEmpty(request.Target))
+            {
+                await DisablePagingFileSettingsAsync(token);
+                await writer.WriteLineAsync(JsonSerializer.Serialize(new PrivilegedResponse(true, 0, 0, [], null)));
+                logger.LogInformation("SYSTEM disabled configured Windows paging-file entries. A restart is required.");
+            }
+            else
+            {
+                throw new InvalidOperationException("The requested operation is not allowlisted.");
+            }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogWarning(ex, "Rejected or failed privileged cleanup request.");
             await writer.WriteLineAsync(JsonSerializer.Serialize(PrivilegedResponse.Fail(ex.Message)));
         }
+    }
+
+    private static async Task DisablePagingFileSettingsAsync(CancellationToken token)
+    {
+        const string script = "$ErrorActionPreference='Stop'; " +
+            "$cs=Get-CimInstance -ClassName Win32_ComputerSystem; " +
+            "Set-CimInstance -InputObject $cs -Property @{ AutomaticManagedPagefile = $false } | Out-Null; " +
+            "$settings=@(Get-CimInstance -ClassName Win32_PageFileSetting); " +
+            "foreach ($setting in $settings) { Remove-CimInstance -InputObject $setting -ErrorAction Stop }; " +
+            "$verify=Get-CimInstance -ClassName Win32_ComputerSystem; " +
+            "$remaining=@(Get-CimInstance -ClassName Win32_PageFileSetting); " +
+            "if ($verify.AutomaticManagedPagefile -or $remaining.Count -gt 0) { throw 'Windows did not confirm that paging-file settings were disabled.' }; " +
+            "Write-Output 'OK'";
+        var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
+        var start = new ProcessStartInfo
+        {
+            FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe"),
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        start.ArgumentList.Add("-NoProfile");
+        start.ArgumentList.Add("-NonInteractive");
+        start.ArgumentList.Add("-ExecutionPolicy");
+        start.ArgumentList.Add("Bypass");
+        start.ArgumentList.Add("-EncodedCommand");
+        start.ArgumentList.Add(encoded);
+
+        using var process = new Process { StartInfo = start };
+        if (!process.Start()) throw new InvalidOperationException("Could not start Windows PowerShell for virtual-memory configuration.");
+        var stdoutTask = process.StandardOutput.ReadToEndAsync(token);
+        var stderrTask = process.StandardError.ReadToEndAsync(token);
+        await process.WaitForExitAsync(token);
+        var stdout = await stdoutTask;
+        var stderr = await stderrTask;
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException($"Windows paging-file configuration failed (exit {process.ExitCode}). {stderr}".Trim());
+        if (!stdout.Contains("OK", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Windows did not confirm the paging-file configuration.");
     }
 
     private static string ResolveApprovedRoot(string target, string clientSid)

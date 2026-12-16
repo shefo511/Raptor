@@ -258,11 +258,12 @@ public sealed partial class StorageHunterPage : Page
         try
         {
             var status = await VirtualMemoryManager.GetStatusAsync();
-            VirtualMemoryStatus.Text = $"Pagefile.sys: {StorageEntry.FormatSize(status.PageFileBytes)} · Swapfile.sys: {StorageEntry.FormatSize(status.SwapFileBytes)}\nConfiguration: {(status.AutomaticManaged ? "Windows-managed automatically" : "Custom/manual configuration")}.";
+            VirtualMemoryStatus.Text = $"Pagefile.sys: {StorageEntry.FormatSize(status.PageFileBytes)} · Swapfile.sys: {StorageEntry.FormatSize(status.SwapFileBytes)}\nConfiguration: {(status.AutomaticManaged ? "Windows-managed automatically" : status.PageFileBytes > 0 ? "Custom/manual or pending restart" : "Disabled or pending restart")}.";
             VirtualMemoryButton.IsEnabled = !status.AutomaticManaged;
             VirtualMemoryButton.Content = status.AutomaticManaged ? "Already Windows-managed" : "Restore Windows-managed size";
+            DisablePagingFileButton.IsEnabled = true;
         }
-        catch (Exception ex) { VirtualMemoryStatus.Text = $"Could not read virtual-memory configuration: {ex.Message}"; VirtualMemoryButton.IsEnabled = false; }
+        catch (Exception ex) { VirtualMemoryStatus.Text = $"Could not read virtual-memory configuration: {ex.Message}"; VirtualMemoryButton.IsEnabled = false; DisablePagingFileButton.IsEnabled = false; }
     }
 
     private async void VirtualMemory_Click(object sender, RoutedEventArgs e)
@@ -276,7 +277,30 @@ public sealed partial class StorageHunterPage : Page
             StatusText.Text = "Virtual memory is set to Windows-managed. Restart Windows to apply the configuration.";
             await ShowMessageAsync("Virtual memory setting updated", "Windows automatic pagefile management is enabled. Pagefile.sys and Swapfile.sys remain under Windows control. Restart Windows to apply the setting.");
         }
-        catch (Exception ex) { VirtualMemoryButton.IsEnabled = true; StatusText.Text = $"Virtual memory setting failed: {ex.Message}"; await ShowMessageAsync("Could not update virtual memory", ex.Message); }
+        catch (Exception ex) { await RefreshVirtualMemoryStatusAsync(); StatusText.Text = $"Virtual memory setting failed: {ex.Message}"; await ShowMessageAsync("Could not update virtual memory", ex.Message); }
+    }
+
+    private async void DisablePagingFile_Click(object sender, RoutedEventArgs e)
+    {
+        if (await ConfirmAsync("Disable the Windows paging file?",
+            "Raptor will disable automatic paging-file management and remove configured pagefile entries using Windows management APIs. Windows applies this at the next restart; the active pagefile.sys will not be deleted while Windows is running. Disabling a pagefile can cause applications or Windows to fail when RAM is exhausted and can prevent some crash dumps. Swapfile.sys is controlled by Windows separately and may remain. Continue only if you understand these risks.") != ContentDialogResult.Primary) return;
+
+        DisablePagingFileButton.IsEnabled = false;
+        VirtualMemoryButton.IsEnabled = false;
+        try
+        {
+            await VirtualMemoryManager.DisablePagingFileAsync();
+            await RefreshVirtualMemoryStatusAsync();
+            StatusText.Text = "Paging-file settings disabled. Restart Windows to apply; active system files are not deleted while Windows is running.";
+            await ShowMessageAsync("Paging-file settings updated",
+                "Windows confirmed that automatic management is off and no pagefile settings remain. Restart Windows to apply. Raptor did not delete pagefile.sys or swapfile.sys directly; Windows controls when those files are removed.");
+        }
+        catch (Exception ex)
+        {
+            await RefreshVirtualMemoryStatusAsync();
+            StatusText.Text = $"Could not disable paging-file settings: {ex.Message}";
+            await ShowMessageAsync("Could not update virtual memory", ex.Message);
+        }
     }
 
     private async void Hibernate_Click(object sender, RoutedEventArgs e)

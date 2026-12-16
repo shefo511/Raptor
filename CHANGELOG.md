@@ -9,6 +9,9 @@ All notable repository changes are recorded here.
 - Added an explicit second-pass SYSTEM retry for the current user's temporary folder and Windows Temp. The service resolves the caller's profile from its SID and does not accept arbitrary paths or commands.
 - The SYSTEM retry is offered only when the normal cleanup pass identifies an access-denied failure. It is opt-in and does not take ownership, rewrite ACLs, force-unlock files, or remove files that remain in use.
 
+### Added
+- Added an explicit, confirmation-gated option to disable configured paging files through the LocalSystem service. Windows applies the configuration at restart; active `pagefile.sys` is never deleted while running. `swapfile.sys` remains under Windows control.
+
 ### Fixed
 - Cleanup no longer emits a redundant parent-directory "not empty" failure after a child file has already been reported as inaccessible.
 - Improved temporary cleanup reporting by keeping the initial pass and SYSTEM retry results separate.

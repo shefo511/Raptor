@@ -95,8 +95,9 @@
                 <StackPanel Spacing="9">
                   <TextBlock Text="Virtual memory" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
                   <TextBlock x:Name="VirtualMemoryStatus" Text="Checking pagefile and swapfile configuration…" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
-                  <TextBlock Text="Pagefile.sys and Swapfile.sys are active Windows-managed memory files. Raptor will never force-delete them. Restoring automatic management is the safe supported option; Windows may require a restart to apply it." FontSize="11" Foreground="{ThemeResource TextTertiaryBrush}" TextWrapping="Wrap"/>
+                  <TextBlock Text="Pagefile.sys is configured through Windows virtual-memory settings and changes require a restart. Disabling it can cause low-memory failures and reduce crash-dump support. Swapfile.sys remains Windows-managed and is never force-deleted." FontSize="11" Foreground="{ThemeResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                   <Button x:Name="VirtualMemoryButton" Content="Use Windows-managed size" HorizontalAlignment="Left" Click="VirtualMemory_Click"/>
+                  <Button x:Name="DisablePagingFileButton" Content="Disable paging file…" HorizontalAlignment="Left" Click="DisablePagingFile_Click" IsEnabled="False"/>
                 </StackPanel>
               </Border>
               <TextBlock Text="OTHER SYSTEM ITEMS · REVIEW ONLY" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
