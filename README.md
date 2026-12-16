@@ -22,3 +22,11 @@ Open the solution in Visual Studio 2022 with the Windows App SDK / WinUI workloa
 ## Status
 
 Foundation build — v0.1. No Windows debloating actions are implemented yet.
+
+## Project documentation
+
+- [Project state and handoff](PROJECT_STATE.md)
+- [Roadmap](ROADMAP.md)
+- [Changelog](CHANGELOG.md)
+
+When starting a new development session, read `PROJECT_STATE.md` and `ROADMAP.md` first, then verify the latest GitHub Actions build status.
