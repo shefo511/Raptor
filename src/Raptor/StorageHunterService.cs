@@ -297,7 +297,7 @@ public sealed class StorageHunterService
         try
         {
             var info = new SHQUERYRBINFO { cbSize = (uint)Marshal.SizeOf<SHQUERYRBINFO>() };
-            return SHQueryRecycleBin(null, ref info) == 0 ? (long)info.i64Size : 0;
+            return SHQueryRecycleBin(SystemDrive, ref info) == 0 ? (long)info.i64Size : 0;
         }
         catch { return 0; }
     }
@@ -307,7 +307,7 @@ public sealed class StorageHunterService
         return Task.Run(() =>
         {
             const uint flags = 0x00000001 | 0x00000002 | 0x00000004; // no confirmation, no progress UI, no sound; caller confirms first
-            var result = SHEmptyRecycleBin(IntPtr.Zero, null, flags);
+            var result = SHEmptyRecycleBin(IntPtr.Zero, SystemDrive, flags);
             if (result != 0) Marshal.ThrowExceptionForHR(result);
         });
     }
@@ -375,7 +375,8 @@ public sealed class StorageHunterService
                     if (items.Count >= limit) break;
                     try
                     {
-                        if (IsReparsePoint(file)) continue;
+                        var extension = Path.GetExtension(file);
+                        if (IsReparsePoint(file) || extension.Equals(".lnk", StringComparison.OrdinalIgnoreCase) || extension.Equals(".url", StringComparison.OrdinalIgnoreCase) || extension.Equals(".website", StringComparison.OrdinalIgnoreCase)) continue;
                         var relative = Path.GetRelativePath(root, file);
                         items.Add($"{relative}  ·  {StorageEntry.FormatSize(new FileInfo(file).Length)}");
                     }
@@ -387,41 +388,6 @@ public sealed class StorageHunterService
             catch { }
         }
         return items;
-    }
-
-    private static IReadOnlyList<(string Path, long Size)> FindLargeFiles(string userRoot, long minimumBytes, int limit, CancellationToken token)
-    {
-        var found = new List<(string Path, long Size)>();
-        var pending = new Stack<string>();
-        foreach (var name in PersonalFolderNames)
-        {
-            var folder = Path.Combine(userRoot, name);
-            if (Directory.Exists(folder) && !IsReparsePoint(folder)) pending.Push(folder);
-        }
-
-        while (pending.Count > 0 && found.Count < limit)
-        {
-            token.ThrowIfCancellationRequested();
-            var current = pending.Pop();
-            try
-            {
-                foreach (var file in Directory.EnumerateFiles(current))
-                {
-                    token.ThrowIfCancellationRequested();
-                    try
-                    {
-                        if (IsReparsePoint(file)) continue;
-                        var length = new FileInfo(file).Length;
-                        if (length >= minimumBytes) found.Add((file, length));
-                    }
-                    catch { }
-                }
-                foreach (var directory in Directory.EnumerateDirectories(current))
-                    if (!IsReparsePoint(directory)) pending.Push(directory);
-            }
-            catch { }
-        }
-        return found.OrderByDescending(x => x.Size).Take(limit).ToList();
     }
 
     private static long GetDirectorySize(string path, CancellationToken token)
