@@ -9,6 +9,14 @@ All notable repository changes are recorded here. This project is in its pre-rel
 - Added `ROADMAP.md` to track the foundation and feature slots.
 - Added this `CHANGELOG.md` to record meaningful project changes.
 
+### Changed
+- Updated Windows App SDK to stable 1.8.12.
+- Removed temporary XAML compiler diagnostic steps after isolating and fixing the build issues.
+
+### Verified
+- First successful Windows x64 self-contained publish completed in GitHub Actions run #15.
+- Uploaded the `Raptor-Windows-x64` CI artifact (approximately 87 MB).
+
 ### Notes
-- The first Windows x64 publish is not yet verified. The latest recorded GitHub Actions run failed during WinUI XAML compilation.
+- The successful CI publish verifies compilation and packaging output, not runtime launch or installation on a user's PC.
 - No Windows debloating feature or in-app updater is implemented yet.
