@@ -1,7 +1,7 @@
 # Raptor — Project State
 
 > Last updated: 2026-12-16  
-> Source of truth: current feature branch until merged.
+> Source of truth: main plus feature/storage-hunter-ui-v2 until this UI refresh is merged.
 
 ## Project identity
 - Product: Raptor
@@ -10,9 +10,9 @@
 - Purpose: Help users review and manage unnecessary built-in Windows components and defaults.
 
 ## Current phase
-Storage Hunter v0.2.0 extended on feature/storage-hunter; CI build and startup smoke test pending after Recycle Bin integration. Manual feature interaction validation pending.
+Storage Hunter v0.2.1 UI refresh is being developed on feature/storage-hunter-ui-v2. The page is being reorganized into Backup, Options and Clean tabs, with expandable folder previews and cleanup categories. All requested UI changes are committed together; CI validation and manual Windows testing are pending.
 
-Release v0.1.2 contains the setup installer, full/delta Velopack packages, portable ZIP, and update feed. The foundation release includes categorized Settings, explicit Apply behavior, refined typography, and short event-driven UI animations. Storage Hunter is the first functional Windows-management feature under implementation.
+Release v0.1.2 contains the setup installer, full/delta Velopack packages, portable ZIP, and update feed. The foundation release includes categorized Settings, explicit Apply behavior, refined typography, and short event-driven UI animations. Storage Hunter v0.2.0 is published; v0.2.1 is the next UI refinement.
 
 ## Deployment configuration
 Keep these settings aligned for the unpackaged, self-contained WinUI 3 application:
@@ -31,12 +31,12 @@ Keep these settings aligned for the unpackaged, self-contained WinUI 3 applicati
 
 ## Current application structure
 - Overview
-- Storage Hunter (Feature 1; implementation and CI validation in progress)
+- Storage Hunter (Feature 1; v0.2.1 UI refresh in progress)
 - Feature 2–4 (placeholders)
 - Settings: Appearance, Updates
 - About Raptor
 
-Appearance preferences are staged until Apply is pressed and then stored locally. Updates uses Velopack. Storage Hunter scans C:, copies selected personal folders to another fixed partition with SHA-256 verification, cleans selected temporary/cache locations, controls Hibernate, reports Windows.old and Recycle Bin usage, and offers a separately confirmed Recycle Bin empty action. Restore Points, Component Store and Reserved Storage remain protected/analysis-only. Remaining feature pages are placeholders.
+Appearance preferences are staged until Apply is pressed and then stored locally. Updates uses Velopack. Storage Hunter v0.2.1 separates personal-folder backup, space-saving options and cleanup into tabs. Personal folders are expandable and show their contents in place; cleanup categories are expandable and support Select All. Recycle Bin operations are scoped to C: and require confirmation. Home feature cards navigate to their pages. Backup remains copy-only and SHA-256 verified. Remaining feature pages are placeholders.
 
 ## Visual and performance decisions
 - Use Segoe UI Variable Text and Display for clear Windows-native typography.
@@ -46,12 +46,12 @@ Appearance preferences are staged until Apply is pressed and then stored locally
 - Target the stated baseline of 8 GB RAM, 4 CPU cores, and 2 GB VRAM; validate on physical hardware when available.
 
 ## Build and release status
-- Latest published release: https://github.com/shefo511/Raptor/releases/tag/v0.1.2
+- Latest published release: https://github.com/shefo511/Raptor/releases/tag/v0.2.0
 - Latest verified main build before Storage Hunter: https://github.com/shefo511/Raptor/actions/runs/49854836608 (Build #76 succeeded).
-- Storage Hunter branch: feature/storage-hunter; version 0.2.0.
+- Storage Hunter UI branch: feature/storage-hunter-ui-v2; target version 0.2.1.
 - Successful Windows x64 build and startup smoke test: https://github.com/shefo511/Raptor/actions/runs/49873908150 (Build #84).
-- Draft integration PR: https://github.com/shefo511/Raptor/pull/2.
-- Artifact `Raptor-Windows-x64-Build` uploaded; manual drive backup/cleanup and UAC validation still required.
+- Previous Storage Hunter integration PR #2 was merged. The v0.2.1 UI refresh is being prepared on feature/storage-hunter-ui-v2.
+- CI validation for the v0.2.1 UI refresh is pending; manual drive backup/cleanup and UAC validation remain required.
 
 ## Working rules
 - Treat the repository and current main branch as the source of truth.

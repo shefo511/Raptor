@@ -14,6 +14,7 @@ public sealed class StorageEntry
     public bool CanClean { get; init; }
     public bool CanBackup { get; init; }
     public bool IsRecycleBin { get; init; }
+    public IReadOnlyList<string> PreviewItems { get; init; } = Array.Empty<string>();
     public string Risk { get; init; } = "Review";
     public bool IsSelected { get; set; }
     public string SizeLabel => FormatSize(SizeBytes);
@@ -66,7 +67,7 @@ public sealed class StorageHunterService
                 if (!IsOnSystemDrive(path) || !Directory.Exists(path) || IsReparsePoint(path)) continue;
                 var size = GetDirectorySize(path, cancellationToken);
                 if (size > 0)
-                    results.Add(new StorageEntry { Name = folderName, Description = "Personal files · Copy to another partition", Path = path, Category = "Personal files", SizeBytes = size, CanBackup = true, Risk = "Safe to copy" });
+                    results.Add(new StorageEntry { Name = folderName, Description = "Personal files · Copy to another partition", Path = path, Category = "Personal files", SizeBytes = size, CanBackup = true, PreviewItems = GetPreviewFiles(path, 150, cancellationToken), Risk = "Safe to copy" });
             }
 
             var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -99,12 +100,11 @@ public sealed class StorageHunterService
                 results.Add(new StorageEntry { Name = "Windows.old", Description = "Previous Windows installation · deleting removes rollback option", Path = windowsOld, Category = "Windows recovery", SizeBytes = size, Risk = "Review carefully · rollback data" });
             }
 
-            foreach (var largeFile in FindLargeFiles(userRoot, 256L * 1024 * 1024, 100, cancellationToken))
-                results.Add(new StorageEntry { Name = Path.GetFileName(largeFile.Path), Description = largeFile.Path, Path = largeFile.Path, Category = "Large personal files", SizeBytes = largeFile.Size, Risk = "Review manually · no delete action" });
+
 
             var recycleBinSize = GetRecycleBinSizeBytes();
             if (recycleBinSize > 0)
-                results.Add(new StorageEntry { Name = "Recycle Bin", Description = "Deleted files awaiting permanent removal · empty only after review", Path = "shell:RecycleBinFolder", Category = "Recycle Bin", SizeBytes = recycleBinSize, IsRecycleBin = true, Risk = "Permanent deletion after confirmation" });
+                results.Add(new StorageEntry { Name = "Recycle Bin", Description = "Deleted files awaiting permanent removal · empty only after review", Path = "shell:RecycleBinFolder", Category = "Recycle Bin", SizeBytes = recycleBinSize, IsRecycleBin = true, CanClean = true, Risk = "Permanent deletion after confirmation" });
 
             var updateCache = Path.Combine(windows, "SoftwareDistribution", "Download");
             if (Directory.Exists(updateCache))
@@ -236,6 +236,12 @@ public sealed class StorageHunterService
         {
             cancellationToken.ThrowIfCancellationRequested();
             progress?.Report($"Cleaning {entry.Name}…");
+            if (entry.IsRecycleBin)
+            {
+                await EmptyRecycleBinAsync();
+                freed += entry.SizeBytes;
+                continue;
+            }
             if (!IsOnSystemDrive(entry.Path) || !Directory.Exists(entry.Path)) continue;
             freed += await Task.Run(() => CleanDirectoryContents(entry.Path, cancellationToken), cancellationToken);
         }
@@ -291,7 +297,7 @@ public sealed class StorageHunterService
         try
         {
             var info = new SHQUERYRBINFO { cbSize = (uint)Marshal.SizeOf<SHQUERYRBINFO>() };
-            return SHQueryRecycleBin(null, ref info) == 0 ? (long)info.i64Size : 0;
+            return SHQueryRecycleBin(SystemDrive, ref info) == 0 ? (long)info.i64Size : 0;
         }
         catch { return 0; }
     }
@@ -301,7 +307,7 @@ public sealed class StorageHunterService
         return Task.Run(() =>
         {
             const uint flags = 0x00000001 | 0x00000002 | 0x00000004; // no confirmation, no progress UI, no sound; caller confirms first
-            var result = SHEmptyRecycleBin(IntPtr.Zero, null, flags);
+            var result = SHEmptyRecycleBin(IntPtr.Zero, SystemDrive, flags);
             if (result != 0) Marshal.ThrowExceptionForHR(result);
         });
     }
@@ -353,17 +359,12 @@ public sealed class StorageHunterService
         catch { return true; }
     }
 
-    private static IReadOnlyList<(string Path, long Size)> FindLargeFiles(string userRoot, long minimumBytes, int limit, CancellationToken token)
+    private static IReadOnlyList<string> GetPreviewFiles(string root, int limit, CancellationToken token)
     {
-        var found = new List<(string Path, long Size)>();
+        var items = new List<string>();
         var pending = new Stack<string>();
-        foreach (var name in PersonalFolderNames)
-        {
-            var folder = Path.Combine(userRoot, name);
-            if (Directory.Exists(folder) && !IsReparsePoint(folder)) pending.Push(folder);
-        }
-
-        while (pending.Count > 0 && found.Count < limit)
+        pending.Push(root);
+        while (pending.Count > 0 && items.Count < limit)
         {
             token.ThrowIfCancellationRequested();
             var current = pending.Pop();
@@ -371,12 +372,13 @@ public sealed class StorageHunterService
             {
                 foreach (var file in Directory.EnumerateFiles(current))
                 {
-                    token.ThrowIfCancellationRequested();
+                    if (items.Count >= limit) break;
                     try
                     {
-                        if (IsReparsePoint(file)) continue;
-                        var length = new FileInfo(file).Length;
-                        if (length >= minimumBytes) found.Add((file, length));
+                        var extension = Path.GetExtension(file);
+                        if (IsReparsePoint(file) || extension.Equals(".lnk", StringComparison.OrdinalIgnoreCase) || extension.Equals(".url", StringComparison.OrdinalIgnoreCase) || extension.Equals(".website", StringComparison.OrdinalIgnoreCase)) continue;
+                        var relative = Path.GetRelativePath(root, file);
+                        items.Add($"{relative}  ·  {StorageEntry.FormatSize(new FileInfo(file).Length)}");
                     }
                     catch { }
                 }
@@ -385,7 +387,7 @@ public sealed class StorageHunterService
             }
             catch { }
         }
-        return found.OrderByDescending(x => x.Size).Take(limit).ToList();
+        return items;
     }
 
     private static long GetDirectorySize(string path, CancellationToken token)

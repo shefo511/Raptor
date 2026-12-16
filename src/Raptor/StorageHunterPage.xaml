@@ -7,8 +7,11 @@
       <StackPanel Spacing="22">
         <StackPanel Spacing="5">
           <TextBlock Text="RAPTOR · FEATURE 01" FontSize="10" CharacterSpacing="150" FontWeight="SemiBold" Foreground="{ThemeResource TextTertiaryBrush}"/>
-          <TextBlock Text="Storage Hunter" FontFamily="Segoe UI Variable Display" FontSize="34" Foreground="{ThemeResource TextPrimaryBrush}"/>
-          <TextBlock Text="Find what's using your system drive, reclaim safe space, and move personal files without losing them." FontSize="14" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <FontIcon Glyph="&#xE964;" FontSize="30" Foreground="{ThemeResource AccentBrush}" VerticalAlignment="Center"/>
+            <TextBlock Text="Storage Hunter" FontFamily="Segoe UI Variable Display" FontSize="34" Foreground="{ThemeResource TextPrimaryBrush}"/>
+          </StackPanel>
+          <TextBlock Text="Understand your storage, protect personal files, and reclaim space safely." FontSize="14" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
         </StackPanel>
 
         <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="22" Padding="22">
@@ -16,7 +19,7 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <StackPanel Spacing="8">
               <TextBlock Text="SYSTEM DRIVE" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
-              <TextBlock x:Name="DriveTitle" Text="C: · Scanning not started" FontFamily="Segoe UI Variable Display" FontSize="23" Foreground="{ThemeResource TextPrimaryBrush}"/>
+              <TextBlock x:Name="DriveTitle" Text="C: · Scan not started" FontFamily="Segoe UI Variable Display" FontSize="23" Foreground="{ThemeResource TextPrimaryBrush}"/>
               <TextBlock x:Name="DriveDetails" Text="Run a scan to inspect storage usage." FontSize="13" Foreground="{ThemeResource TextSecondaryBrush}"/>
               <ProgressBar x:Name="DriveUsageBar" Height="7" Maximum="100" Value="0" IsIndeterminate="False"/>
             </StackPanel>
@@ -24,76 +27,143 @@
           </Grid>
         </Border>
 
-        <Grid ColumnSpacing="14">
-          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-          <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="18">
-            <StackPanel Spacing="7">
-              <FontIcon Glyph="&#xE8B7;" FontSize="20" Foreground="{ThemeResource AccentBrush}"/>
-              <TextBlock Text="Personal file backup" FontSize="17" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-              <TextBlock Text="Copy Downloads, Desktop, Documents and other personal folders to another fixed partition. Files are SHA-256 verified; originals stay untouched." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
-              <ComboBox x:Name="BackupDriveCombo" Header="Backup destination" PlaceholderText="Choose another partition" DisplayMemberPath="Label" Margin="0,6,0,0"/>
+        <TabView x:Name="StorageTabs" IsAddTabButtonVisible="False" CanReorderTabs="False" TabWidthMode="SizeToContent">
+          <TabViewItem Header="Backup" IsClosable="False">
+            <StackPanel Spacing="14" Margin="8,16,8,8">
+              <StackPanel Spacing="4">
+                <TextBlock Text="PERSONAL FILES" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
+                <TextBlock Text="Back up your folders" FontFamily="Segoe UI Variable Display" FontSize="22" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                <TextBlock Text="Each folder stays grouped. Open its arrow to review the files inside before copying." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+              </StackPanel>
+              <ComboBox x:Name="BackupDriveCombo" Header="Backup destination" PlaceholderText="Choose another partition" DisplayMemberPath="Label" />
+              <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="8">
+                <ListView x:Name="BackupList" SelectionMode="None" MaxHeight="430">
+                  <ListView.ItemTemplate>
+                    <DataTemplate>
+                      <Expander IsExpanded="False" HorizontalAlignment="Stretch">
+                        <Expander.Header>
+                          <Grid ColumnSpacing="12" Margin="5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                              <TextBlock Text="Personal folder · expand to view contents" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Text="{Binding SizeLabel}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                          </Grid>
+                        </Expander.Header>
+                        <Border Background="{ThemeResource AppBackgroundBrush}" CornerRadius="10" Padding="12" Margin="30,4,4,8">
+                          <StackPanel Spacing="6">
+                            <TextBlock Text="FOLDER CONTENTS" FontSize="9" CharacterSpacing="110" Foreground="{ThemeResource TextTertiaryBrush}"/>
+                            <ItemsControl ItemsSource="{Binding PreviewItems}">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding}" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,2"/></DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="Showing up to 150 files. The backup copies the complete folder structure." FontSize="10" Foreground="{ThemeResource TextTertiaryBrush}"/>
+                          </StackPanel>
+                        </Border>
+                      </Expander>
+                    </DataTemplate>
+                  </ListView.ItemTemplate>
+                </ListView>
+              </Border>
               <Button Content="Copy selected folders" HorizontalAlignment="Left" Click="Backup_Click"/>
+              <TextBlock Text="Copy-only · SHA-256 verified · originals are never deleted." FontSize="11" Foreground="{ThemeResource TextTertiaryBrush}"/>
             </StackPanel>
-          </Border>
-          <Border Grid.Column="1" Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="18">
-            <StackPanel Spacing="7">
-              <FontIcon Glyph="&#xE74D;" FontSize="20" Foreground="{ThemeResource AccentBrush}"/>
-              <TextBlock Text="Temporary file cleanup" FontSize="17" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-              <TextBlock Text="Review temporary files and selected caches. Locked files are skipped; Windows-managed components are never directly removed." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
-              <Button Content="Clean selected items" HorizontalAlignment="Left" Click="Clean_Click" Margin="0,6,0,0"/>
-            </StackPanel>
-          </Border>
-        </Grid>
+          </TabViewItem>
 
-        <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="18">
-          <StackPanel Spacing="12">
-            <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-              <StackPanel Spacing="3">
-                <TextBlock Text="SYSTEM STORAGE" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
-                <TextBlock Text="Windows features &amp; reserved files" FontFamily="Segoe UI Variable Display" FontSize="20" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                <TextBlock Text="These files are analyzed separately because changing them can affect Windows behavior." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+          <TabViewItem Header="Options" IsClosable="False">
+            <StackPanel Spacing="14" Margin="8,16,8,8">
+              <StackPanel Spacing="4">
+                <TextBlock Text="SPACE-SAVING OPTIONS" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
+                <TextBlock Text="Windows features" FontFamily="Segoe UI Variable Display" FontSize="22" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                <TextBlock Text="Turn off optional features when you don't need them. Other Windows-managed storage is shown for awareness, not force-deleted." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
               </StackPanel>
-              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
-                <TextBlock x:Name="HibernateStatus" Text="Hibernate status unavailable" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
-                <Button x:Name="HibernateButton" Content="Disable Hibernate" Click="Hibernate_Click"/>
-                <Button Content="Empty Recycle Bin" Click="EmptyRecycleBin_Click"/>
-              </StackPanel>
-            </Grid>
-            <TextBlock Text="Pagefile, Swapfile, Windows.old and Recycle Bin are listed in scan results. Restore Points, Component Store and Reserved Storage remain analysis-only: Raptor will not delete recovery snapshots or Windows-managed component files." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
-          </StackPanel>
-        </Border>
-
-        <StackPanel Spacing="10">
-          <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <StackPanel Spacing="3">
-              <TextBlock Text="SCAN RESULTS" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
-              <TextBlock Text="Review before taking action" FontFamily="Segoe UI Variable Display" FontSize="21" Foreground="{ThemeResource TextPrimaryBrush}"/>
+              <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="16">
+                <Grid ColumnSpacing="14">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Hibernate" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                    <TextBlock x:Name="HibernateStatus" Text="Checking status…" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}"/>
+                    <TextBlock Text="Disabling removes hiberfil.sys and may also turn off Fast Startup." FontSize="11" Foreground="{ThemeResource TextTertiaryBrush}" TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <Button x:Name="HibernateButton" Grid.Column="1" Content="Disable" VerticalAlignment="Center" Click="Hibernate_Click"/>
+                </Grid>
+              </Border>
+              <TextBlock Text="ANALYSIS ONLY" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
+              <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="8">
+                <ListView x:Name="OptionsList" SelectionMode="None" MaxHeight="360">
+                  <ListView.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="10,8" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel Spacing="3">
+                          <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                          <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                          <TextBlock Text="{Binding Risk}" FontSize="10" Foreground="{ThemeResource TextTertiaryBrush}"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding SizeLabel}" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ListView.ItemTemplate>
+                </ListView>
+              </Border>
             </StackPanel>
-            <TextBlock x:Name="ResultsSummary" Grid.Column="1" Text="No scan yet" VerticalAlignment="Bottom" FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}"/>
-          </Grid>
-          <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="8">
-            <ListView x:Name="ResultsList" SelectionMode="None" IsItemClickEnabled="False" MaxHeight="460">
-              <ListView.ItemTemplate>
-                <DataTemplate>
-                  <Grid Padding="9,7" ColumnSpacing="12">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"/>
-                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                      <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                      <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
-                      <TextBlock Text="{Binding Risk}" FontSize="10" Foreground="{ThemeResource TextTertiaryBrush}"/>
-                    </StackPanel>
-                    <TextBlock Grid.Column="2" Text="{Binding SizeLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                  </Grid>
-                </DataTemplate>
-              </ListView.ItemTemplate>
-            </ListView>
-          </Border>
-        </StackPanel>
+          </TabViewItem>
+
+          <TabViewItem Header="Clean" IsClosable="False">
+            <StackPanel Spacing="14" Margin="8,16,8,8">
+              <StackPanel Spacing="4">
+                <TextBlock Text="CLEANUP" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
+                <TextBlock Text="Choose what to remove" FontFamily="Segoe UI Variable Display" FontSize="22" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                <TextBlock Text="Expand a category to inspect its contents. Select only the locations you want Raptor to clean." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+              </StackPanel>
+              <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <CheckBox x:Name="SelectAllCleanCheckBox" Content="Select all eligible items" Checked="SelectAllClean_Checked" Unchecked="SelectAllClean_Unchecked" VerticalAlignment="Center"/>
+                <TextBlock x:Name="CleanSummary" Grid.Column="1" Text="No scan yet" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+              </Grid>
+              <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="8">
+                <ListView x:Name="CleanList" SelectionMode="None" MaxHeight="430">
+                  <ListView.ItemTemplate>
+                    <DataTemplate>
+                      <Expander IsExpanded="False" HorizontalAlignment="Stretch">
+                        <Expander.Header>
+                          <Grid ColumnSpacing="12" Margin="5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="{Binding SizeLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                          </Grid>
+                        </Expander.Header>
+                        <ItemsControl ItemsSource="{Binding Items}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Grid Margin="8" ColumnSpacing="12">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                  <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                                  <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{ThemeResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                  <TextBlock Text="{Binding Risk}" FontSize="10" Foreground="{ThemeResource TextTertiaryBrush}"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="{Binding SizeLabel}" FontSize="11" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </Expander>
+                    </DataTemplate>
+                  </ListView.ItemTemplate>
+                </ListView>
+              </Border>
+              <Button Content="Clean selected items" HorizontalAlignment="Left" Click="Clean_Click"/>
+              <TextBlock Text="Recycle Bin items are permanently deleted only when selected and confirmed. Locked cache files are skipped." FontSize="11" Foreground="{ThemeResource TextTertiaryBrush}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </TabViewItem>
+        </TabView>
+        <TextBlock x:Name="ResultsSummary" Text="No scan yet" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}"/>
         <TextBlock x:Name="StatusText" Text="Ready. Scan C: to begin." FontSize="12" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap"/>
-        <TextBlock Text="Safety: Storage Hunter never deletes personal files. Backup is copy-only, verified, and excludes Windows shortcuts and reparse points." FontSize="11" Foreground="{ThemeResource TextTertiaryBrush}" TextWrapping="Wrap"/>
       </StackPanel>
     </Border>
   </ScrollViewer>

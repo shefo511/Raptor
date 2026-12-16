@@ -10,6 +10,17 @@ public sealed partial class OverviewPage : Page
 {
     public OverviewPage() => InitializeComponent();
 
+    private void StorageHunterCard_Click(object sender, RoutedEventArgs e)
+    {
+        Frame.Navigate(typeof(StorageHunterPage));
+    }
+
+    private void FeatureCard_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string tag })
+            Frame.Navigate(typeof(PlaceholderPage), tag);
+    }
+
     private void Card_PointerEntered(object sender, PointerRoutedEventArgs e) => AnimateCard(sender as FrameworkElement, 1.018, 0.94);
     private void Card_PointerExited(object sender, PointerRoutedEventArgs e) => AnimateCard(sender as FrameworkElement, 1.0, 1.0);
 

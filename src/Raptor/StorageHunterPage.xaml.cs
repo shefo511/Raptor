@@ -2,20 +2,25 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Runtime.InteropServices;
 
 namespace Raptor;
 
 public sealed partial class StorageHunterPage : Page
 {
     private readonly StorageHunterService _service = new();
-    private readonly ObservableCollection<StorageEntry> _entries = [];
+    private readonly ObservableCollection<StorageEntry> _backupEntries = [];
+    private readonly ObservableCollection<StorageEntry> _cleanEntries = [];
+    private readonly ObservableCollection<CleanupGroup> _cleanGroups = [];
+    private readonly ObservableCollection<StorageEntry> _optionEntries = [];
     private bool _hibernateEnabled;
+    private bool _updatingSelectAll;
 
     public StorageHunterPage()
     {
         InitializeComponent();
-        ResultsList.ItemsSource = _entries;
+        BackupList.ItemsSource = _backupEntries;
+        CleanList.ItemsSource = _cleanGroups;
+        OptionsList.ItemsSource = _optionEntries;
         LoadDrives();
         RefreshHibernateStatus();
         RefreshDriveSummary();
@@ -34,10 +39,9 @@ public sealed partial class StorageHunterPage : Page
         {
             var (total, free) = _service.GetSystemDriveSpace();
             var used = total - free;
-            var percent = total > 0 ? used * 100d / total : 0;
             DriveTitle.Text = $"System drive · {StorageEntry.FormatSize(used)} used";
             DriveDetails.Text = $"{StorageEntry.FormatSize(free)} free of {StorageEntry.FormatSize(total)}";
-            DriveUsageBar.Value = percent;
+            DriveUsageBar.Value = total > 0 ? used * 100d / total : 0;
         }
         catch (Exception ex)
         {
@@ -49,23 +53,18 @@ public sealed partial class StorageHunterPage : Page
     private void RefreshHibernateStatus()
     {
         _hibernateEnabled = _service.IsHibernateEnabled();
-        HibernateStatus.Text = _hibernateEnabled ? "Hibernate is enabled" : "Hibernate is disabled";
+        HibernateStatus.Text = _hibernateEnabled ? "Enabled · uses disk space for hibernation" : "Disabled · hiberfil.sys is not present";
         HibernateButton.Content = _hibernateEnabled ? "Disable Hibernate" : "Enable Hibernate";
     }
 
     private async void Scan_Click(object sender, RoutedEventArgs e)
     {
         ScanButton.IsEnabled = false;
-        StatusText.Text = "Scanning C:… Large folders may take a little time.";
+        StatusText.Text = "Scanning C:… Folder contents are grouped under their parent folders.";
         try
         {
-            var found = await _service.ScanAsync();
-            _entries.Clear();
-            foreach (var entry in found) _entries.Add(entry);
-            var total = found.Sum(x => x.SizeBytes);
-            ResultsSummary.Text = $"{found.Count} items · {StorageEntry.FormatSize(total)} identified";
-            StatusText.Text = "Scan complete. Select items to back up or clean. System files are analysis-only.";
-            RefreshDriveSummary();
+            await LoadScanResultsAsync();
+            StatusText.Text = "Scan complete. Review each tab before taking action.";
         }
         catch (Exception ex)
         {
@@ -77,23 +76,50 @@ public sealed partial class StorageHunterPage : Page
         }
     }
 
+    private async Task LoadScanResultsAsync()
+    {
+        var found = await _service.ScanAsync();
+        _backupEntries.Clear();
+        _cleanEntries.Clear();
+        _cleanGroups.Clear();
+        _optionEntries.Clear();
+
+        foreach (var entry in found)
+        {
+            if (entry.CanBackup) _backupEntries.Add(entry);
+            else if (entry.CanClean) _cleanEntries.Add(entry);
+            else _optionEntries.Add(entry);
+        }
+
+        foreach (var category in _cleanEntries.GroupBy(x => x.Category).OrderBy(g => g.Key))
+            _cleanGroups.Add(new CleanupGroup(category.Key, category.ToList()));
+
+        var cleanSize = _cleanEntries.Sum(x => x.SizeBytes);
+        ResultsSummary.Text = $"{_backupEntries.Count} backup folders · {_cleanEntries.Count} cleanup items · {_optionEntries.Count} analysis items";
+        CleanSummary.Text = $"{_cleanEntries.Count} items · {StorageEntry.FormatSize(cleanSize)}";
+        _updatingSelectAll = true;
+        SelectAllCleanCheckBox.IsChecked = false;
+        _updatingSelectAll = false;
+        RefreshDriveSummary();
+    }
+
     private async void Backup_Click(object sender, RoutedEventArgs e)
     {
-        var selected = _entries.Where(x => x.IsSelected && x.CanBackup).ToList();
+        var selected = _backupEntries.Where(x => x.IsSelected).ToList();
         if (selected.Count == 0)
         {
-            await ShowMessageAsync("Nothing selected", "Select one or more personal folders in the scan results first.");
+            await ShowMessageAsync("Nothing selected", "Select one or more folders. Expand a folder to review its contents first.");
             return;
         }
         if (BackupDriveCombo.SelectedItem is not StorageDrive drive)
         {
-            await ShowMessageAsync("Choose a destination", "Select a fixed partition other than the system drive.");
+            await ShowMessageAsync("Choose a destination", "Select a fixed or removable partition other than the system drive.");
             return;
         }
 
         var estimate = selected.Sum(x => x.SizeBytes);
         var confirm = await ConfirmAsync("Copy and verify personal files?",
-            $"Raptor will copy {selected.Count} folder(s) to {Path.Combine(drive.Root, "RAPTOR_Storage_BackUP")} and verify each copied file with SHA-256. The original files will NOT be deleted. Estimated data: {StorageEntry.FormatSize(estimate)}.");
+            $"Raptor will copy {selected.Count} folder(s) to {Path.Combine(drive.Root, "RAPTOR_Storage_BackUP")} and verify each copied file with SHA-256. Original files will NOT be deleted. Estimated data: {StorageEntry.FormatSize(estimate)}.");
         if (confirm != ContentDialogResult.Primary) return;
 
         try
@@ -101,80 +127,63 @@ public sealed partial class StorageHunterPage : Page
             StatusText.Text = "Preparing verified backup…";
             var progress = new Progress<string>(message => StatusText.Text = message);
             var copied = await _service.BackupFoldersAsync(selected, drive.Root, progress);
-            StatusText.Text = $"Backup verified: {StorageEntry.FormatSize(copied)} copied. Original files remain on C:.";
-            await ShowMessageAsync("Backup complete", $"{StorageEntry.FormatSize(copied)} copied and verified in RAPTOR_Storage_BackUP. You can review the backup before deleting anything manually.");
+            StatusText.Text = $"Backup verified: {StorageEntry.FormatSize(copied)} copied. Originals remain on C:.";
+            await ShowMessageAsync("Backup complete", $"{StorageEntry.FormatSize(copied)} copied and verified. Original files were not changed.");
         }
         catch (Exception ex)
         {
             StatusText.Text = $"Backup stopped: {ex.Message}";
-            await ShowMessageAsync("Backup not completed", $"{ex.Message}\nOriginal files were not deleted. Any already verified copies remain in the backup folder.");
+            await ShowMessageAsync("Backup not completed", $"{ex.Message}\nOriginal files were not deleted. Already verified copies remain in the backup folder.");
         }
+    }
+
+    private void SelectAllClean_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_updatingSelectAll) return;
+        foreach (var entry in _cleanEntries) entry.IsSelected = true;
+        CleanList.ItemsSource = null;
+        CleanList.ItemsSource = _cleanGroups;
+    }
+
+    private void SelectAllClean_Unchecked(object sender, RoutedEventArgs e)
+    {
+        if (_updatingSelectAll) return;
+        foreach (var entry in _cleanEntries) entry.IsSelected = false;
+        CleanList.ItemsSource = null;
+        CleanList.ItemsSource = _cleanGroups;
     }
 
     private async void Clean_Click(object sender, RoutedEventArgs e)
     {
-        var selected = _entries.Where(x => x.IsSelected && x.CanClean).ToList();
+        var selected = _cleanEntries.Where(x => x.IsSelected).ToList();
         if (selected.Count == 0)
         {
-            await ShowMessageAsync("Nothing safe selected", "Select temporary files or cache entries marked for review. Windows-managed system entries cannot be cleaned here.");
+            await ShowMessageAsync("Nothing selected", "Select one or more cleanup locations first.");
             return;
         }
 
         var estimate = selected.Sum(x => x.SizeBytes);
-        var confirm = await ConfirmAsync("Clean selected temporary files?",
-            $"Raptor will attempt to remove contents from {selected.Count} selected temporary/cache location(s). Locked and protected files will be skipped. Estimated size: {StorageEntry.FormatSize(estimate)}.");
+        var includesRecycleBin = selected.Any(x => x.IsRecycleBin);
+        var warning = includesRecycleBin
+            ? " The selected Recycle Bin items will be permanently deleted and cannot be restored from the Recycle Bin."
+            : "";
+        var confirm = await ConfirmAsync("Clean selected items?",
+            $"Raptor will clean {selected.Count} selected location(s). Locked and protected cache files will be skipped. Estimated size: {StorageEntry.FormatSize(estimate)}.{warning}");
         if (confirm != ContentDialogResult.Primary) return;
 
         try
         {
-            StatusText.Text = "Cleaning selected temporary files…";
+            StatusText.Text = "Cleaning selected locations…";
             var progress = new Progress<string>(message => StatusText.Text = message);
             var removed = await _service.CleanSelectedAsync(selected, progress);
             StatusText.Text = $"Cleanup finished. Approximately {StorageEntry.FormatSize(removed)} removed.";
-            await ShowMessageAsync("Cleanup finished", $"Approximately {StorageEntry.FormatSize(removed)} was removed. Some files may have been skipped because Windows or an application was using them.");
-            await Scan_Click_RefreshAsync();
+            await ShowMessageAsync("Cleanup finished", $"Approximately {StorageEntry.FormatSize(removed)} was removed. Files in use or protected by Windows may have been skipped.");
+            await LoadScanResultsAsync();
         }
         catch (Exception ex)
         {
             StatusText.Text = $"Cleanup stopped: {ex.Message}";
             await ShowMessageAsync("Cleanup stopped", ex.Message);
-        }
-    }
-
-    private async Task Scan_Click_RefreshAsync()
-    {
-        var found = await _service.ScanAsync();
-        _entries.Clear();
-        foreach (var entry in found) _entries.Add(entry);
-        ResultsSummary.Text = $"{found.Count} items · {StorageEntry.FormatSize(found.Sum(x => x.SizeBytes))} identified";
-        RefreshDriveSummary();
-    }
-
-    private async void EmptyRecycleBin_Click(object sender, RoutedEventArgs e)
-    {
-        var size = _service.GetRecycleBinSizeBytes();
-        if (size <= 0)
-        {
-            await ShowMessageAsync("Recycle Bin is empty", "There are no items available to remove, or Windows did not provide the current size.");
-            return;
-        }
-
-        var confirm = await ConfirmAsync("Permanently empty Recycle Bin?",
-            $"This permanently deletes all items currently in the Windows Recycle Bin. They will not be recoverable from the Recycle Bin afterward. Raptor will not touch any other folder. Estimated size: {StorageEntry.FormatSize(size)}.");
-        if (confirm != ContentDialogResult.Primary) return;
-
-        try
-        {
-            StatusText.Text = "Emptying Recycle Bin…";
-            await _service.EmptyRecycleBinAsync();
-            StatusText.Text = "Recycle Bin emptied.";
-            await ShowMessageAsync("Recycle Bin emptied", "Windows completed the Recycle Bin operation.");
-            await Scan_Click_RefreshAsync();
-        }
-        catch (Exception ex)
-        {
-            StatusText.Text = $"Unable to empty Recycle Bin: {ex.Message}";
-            await ShowMessageAsync("Recycle Bin operation failed", ex.Message);
         }
     }
 
@@ -230,5 +239,17 @@ public sealed partial class StorageHunterPage : Page
             XamlRoot = XamlRoot
         };
         await dialog.ShowAsync();
+    }
+}
+public sealed class CleanupGroup
+{
+    public string Name { get; }
+    public IReadOnlyList<StorageEntry> Items { get; }
+    public string SizeLabel => StorageEntry.FormatSize(Items.Sum(x => x.SizeBytes));
+
+    public CleanupGroup(string name, IReadOnlyList<StorageEntry> items)
+    {
+        Name = name;
+        Items = items;
     }
 }

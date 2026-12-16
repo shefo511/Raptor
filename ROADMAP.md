@@ -7,7 +7,7 @@ This roadmap tracks agreed project scope. A placeholder is not an implemented fe
 | Item | Status | Notes |
 |---|---|---|
 | Windows 11 desktop shell | Runtime-verified | Windows x64 CI startup smoke test passed. |
-| Sidebar navigation | Implemented | Overview, four feature placeholders, Settings, About. |
+| Sidebar navigation | Implemented | Overview, four feature placeholders, Settings, About; home feature cards navigate to their corresponding pages. |
 | Appearance preferences | Implemented in code | Light/Dark, six accent palettes, explicit Apply, local persistence. |
 | Settings categories | Implemented in code | Dedicated Appearance and Updates sections. |
 | Typography and motion | Implemented in code; CI pending | Segoe UI Variable fonts, page-entry and hover transitions. |
@@ -18,7 +18,7 @@ This roadmap tracks agreed project scope. A placeholder is not an implemented fe
 
 | Slot | Status | Scope |
 |---|---|---|
-| Feature 1 — Storage Hunter | Implemented; CI verified; manual runtime validation pending | C: storage analysis, verified copy-only personal-folder backup, safe temporary/cache cleanup, Hibernate control, Recycle Bin reporting/confirmed empty action, and Windows.old size reporting. Pagefile/Swapfile, Restore Points, Component Store and Reserved Storage are analysis-only; protected recovery/system data is never bulk-deleted. |
+| Feature 1 — Storage Hunter | v0.2.1 UI refresh in progress | C: storage analysis; expandable personal-folder backup previews; Backup, Options and Clean tabs; expandable cleanup categories with Select All; C:-only Recycle Bin cleanup; Hibernate control. Pagefile/Swapfile, Restore Points, Component Store and Reserved Storage are analysis-only; protected recovery/system data is never bulk-deleted. |
 | Feature 2 | Placeholder | Not yet defined |
 | Feature 3 | Placeholder | Not yet defined |
 | Feature 4 | Placeholder | Not yet defined |
