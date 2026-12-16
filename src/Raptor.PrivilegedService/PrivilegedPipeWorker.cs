@@ -104,12 +104,12 @@ internal sealed class PrivilegedPipeWorker(ILogger<PrivilegedPipeWorker> logger)
     private static async Task DisablePagingFileSettingsAsync(CancellationToken token)
     {
         const string script = "$ErrorActionPreference='Stop'; " +
-            "$cs=Get-CimInstance -ClassName Win32_ComputerSystem; " +
-            "Set-CimInstance -InputObject $cs -Property @{ AutomaticManagedPagefile = $false } | Out-Null; " +
-            "$settings=@(Get-CimInstance -ClassName Win32_PageFileSetting); " +
-            "foreach ($setting in $settings) { Remove-CimInstance -InputObject $setting -ErrorAction Stop }; " +
-            "$verify=Get-CimInstance -ClassName Win32_ComputerSystem; " +
-            "$remaining=@(Get-CimInstance -ClassName Win32_PageFileSetting); " +
+            "$cs=Get-WmiObject -Class Win32_ComputerSystem -EnableAllPrivileges; " +
+            "$cs.AutomaticManagedPagefile = $false; $cs.Put() | Out-Null; " +
+            "$settings=@(Get-WmiObject -Class Win32_PageFileSetting -EnableAllPrivileges); " +
+            "foreach ($setting in $settings) { $setting.Delete() | Out-Null }; " +
+            "$verify=Get-WmiObject -Class Win32_ComputerSystem -EnableAllPrivileges; " +
+            "$remaining=@(Get-WmiObject -Class Win32_PageFileSetting -EnableAllPrivileges); " +
             "if ($verify.AutomaticManagedPagefile -or $remaining.Count -gt 0) { throw 'Windows did not confirm that paging-file settings were disabled.' }; " +
             "Write-Output 'OK'";
         var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
