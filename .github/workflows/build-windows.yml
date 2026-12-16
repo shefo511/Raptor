@@ -5,6 +5,9 @@ on:
       - main
       - "fix/**"
   workflow_dispatch:
+concurrency:
+  group: raptor-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
