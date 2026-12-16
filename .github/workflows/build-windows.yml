@@ -15,6 +15,18 @@ jobs:
           dotnet-version: 8.0.x
       - run: dotnet restore Raptor.sln
       - run: dotnet publish src/Raptor/Raptor.csproj -c Release -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -o publish -v:diag
+      - name: Capture WinUI XAML compiler diagnostics
+        if: always()
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path src/Raptor/obj -Recurse -File -Include input.json,output.json -ErrorAction SilentlyContinue
+          if (-not $files) {
+            Write-Host "No XAML compiler input/output JSON files were produced."
+          }
+          foreach ($file in $files) {
+            Write-Host "===== $($file.FullName) ====="
+            Get-Content -LiteralPath $file.FullName -Raw
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: Raptor-Windows-x64
