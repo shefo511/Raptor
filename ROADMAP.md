@@ -7,11 +7,13 @@ This roadmap tracks agreed project scope. A feature must not be treated as imple
 | Item | Status | Notes |
 |---|---|---|
 | Repository and solution structure | Done | Initial structure exists on `main`. |
-| Windows 11 desktop shell | In progress | Initial WinUI 3 shell is committed; build is not yet verified. |
-| Sidebar navigation | Implemented in source; build unverified | Overview, four feature placeholders, Settings, About. |
-| Liquid / glass-inspired visual language | Initial implementation; build unverified | Mica and translucent surfaces are present in the foundation. |
-| Windows x64 build | Blocked | Latest recorded Actions run failed in XAML compilation. |
-| Verified downloadable artifact | Not started | Artifact upload has not completed successfully. |
+| Windows 11 desktop shell | Implemented; runtime validation pending | Initial WinUI 3 shell compiles and publishes successfully. |
+| Sidebar navigation | Implemented in source; build verified | Overview, four feature placeholders, Settings, About. |
+| Liquid / glass-inspired visual language | Initial implementation; runtime validation pending | Mica and translucent surfaces are present in the foundation. |
+| Windows x64 build | Done | GitHub Actions run #15 completed successfully with self-contained publish. |
+| Verified CI artifact | Done | `Raptor-Windows-x64` artifact was uploaded; this is not yet a public release or installer. |
+| Windows runtime launch test | Not started | Must be checked on Windows before claiming runtime validation. |
+| User-friendly distribution package | Not started | Determine installer or portable package after validating deployment output. |
 | In-app update mechanism | Not started | Future work; no updater exists yet. |
 
 ## Feature slots
