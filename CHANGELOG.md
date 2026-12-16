@@ -18,7 +18,7 @@ All notable repository changes are recorded here.
 - Windows-managed virtual-memory files remain under Windows control.
 
 ### Verification
-- Windows x64 build, startup smoke test, packaging and release publication pending.
+- Windows x64 build, startup smoke test, Velopack packaging, custom installer and release publication passed (Build #134).
 - Actual cleanup behavior still requires Windows 11 runtime testing.
 
 
