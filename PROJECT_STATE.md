@@ -13,9 +13,22 @@
 
 ## Current phase
 
-**Foundation / first successful Windows x64 publish achieved.**
+**Foundation / Windows x64 runtime startup and installer build verified.**
 
-The repository contains the initial application shell. No Windows debloating actions have been implemented. The first self-contained Windows x64 publish completed successfully and produced a GitHub Actions artifact. This verifies compilation and publishing, not runtime behavior or installation on a user's PC. Do not describe the app as release-ready.
+The initial WinUI 3 application shell now builds, publishes, and passes the Windows startup smoke test. The custom setup wizard and Velopack update packages also build in CI. No Windows debloating actions have been implemented. The verified installer is currently a CI artifact on the diagnostic PR branch; the public v0.1.1 release is pending merge to `main`. Do not describe Raptor as feature-complete.
+
+## Root cause and deployment decision
+
+The project is an unpackaged, self-contained WinUI 3 application. It explicitly had `EnableMsixTooling=false`, which allowed the published executable to compile but caused WinUI XAML startup to fail at runtime (Windows event exception `0xc000027b`, `Microsoft.UI.Xaml.dll`).
+
+The verified fix is:
+
+- `WindowsPackageType=None`
+- `WindowsAppSDKSelfContained=true`
+- `SelfContained=true`
+- `EnableMsixTooling=true`
+
+Keep these settings aligned. Do not turn MSIX tooling off again without reproducing and validating the deployment change on Windows.
 
 ## Technology and build configuration
 
@@ -38,29 +51,35 @@ The repository contains the initial application shell. No Windows debloating act
 - Settings
 - About Raptor
 
-The shell uses a sidebar layout inspired by Apple Settings, with Mica and translucent / glass-inspired surfaces. Placeholder pages are intentionally non-functional.
+The shell uses a sidebar layout inspired by Apple Settings, with translucent / glass-inspired surfaces. Placeholder pages are intentionally non-functional. The About page contains the Velopack update UI; the installed-app update cycle still needs end-to-end release validation.
 
 ## Build status
 
-- Latest verified workflow run: [Build Raptor #15](https://github.com/shefo511/Raptor/actions/runs/49830303521)
-- Run ID: `49830303521`
-- Commit tested: `5cf22be77d3889af0acfc64a8d3752faaad15456`
+- Latest verified workflow run: [Build Raptor #58](https://github.com/shefo511/Raptor/actions/runs/49843610195)
+- Run ID: `49843610195`
+- Commit tested: `2a8c2ab6b92328cf38446329c50c0d75846dc83a`
 - Result: **Succeeded**
 - Restore: succeeded
 - Windows x64 self-contained publish: succeeded
-- Artifact: `Raptor-Windows-x64` (approximately 87 MB)
-- Artifact ID: `17016175420`
+- Windows startup smoke test: succeeded (the app remained running for the 12-second validation window)
+- Velopack package generation: succeeded
+- Custom Inno Setup installer build: succeeded
+- CI artifact: `Raptor-Windows-x64-Installer-and-Updates`
+- Artifact ID: `17021533104`
+- Artifact size: 442,691,999 bytes (approximately 422 MiB)
 - Artifact retention expiry: 2027-03-16
+- Branch: `fix/winui-startup-isolation`
+- Pull request: [#1 — WinUI startup fix](https://github.com/shefo511/Raptor/pull/1)
 
-The artifact is a CI build output for validation, not a polished public release or installer. Runtime launch and installation have not yet been verified.
+The artifact contains the CI installer and update packages, but it is not a public GitHub Release. Release publishing is intentionally restricted to `main`. The next release is expected to be `v0.1.1` after the verified PR is merged and the main-branch workflow completes.
 
 Build workflow: https://github.com/shefo511/Raptor/actions/workflows/build-windows.yml
 
 ## Next actions
 
-1. Keep the build workflow free of temporary diagnostic steps and verify the cleaned workflow.
-2. Inspect the generated output and determine the simplest reliable distribution method for Windows users.
-3. Verify the app launches on Windows before calling the foundation runtime-tested.
+1. Merge PR #1 after confirming the final branch head and successful checks.
+2. Verify the main-branch workflow publishes the v0.1.1 release and custom `Raptor-Setup.exe`.
+3. Verify installation and the in-app update flow on a Windows PC.
 4. Continue feature planning in dedicated conversations; implement a feature only after its scope and behavior have been agreed.
 
 ## Working rules
