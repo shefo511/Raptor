@@ -27,9 +27,9 @@
           </Grid>
         </Border>
 
-        <TabView x:Name="StorageTabs" IsAddTabButtonVisible="False" CanReorderTabs="False" IsTabStripVisible="True" TabWidthMode="SizeToContent">
+        <TabView x:Name="StorageTabs" IsAddTabButtonVisible="False" CanReorderTabs="False" TabWidthMode="SizeToContent">
           <TabViewItem Header="Backup" IsClosable="False">
-            <StackPanel Spacing="14" Padding="8,16,8,8">
+            <StackPanel Spacing="14" Margin="8,16,8,8">
               <StackPanel Spacing="4">
                 <TextBlock Text="PERSONAL FILES" FontSize="10" CharacterSpacing="130" Foreground="{ThemeResource TextTertiaryBrush}"/>
                 <TextBlock Text="Back up your folders" FontFamily="Segoe UI Variable Display" FontSize="22" Foreground="{ThemeResource TextPrimaryBrush}"/>
@@ -42,7 +42,7 @@
                     <DataTemplate>
                       <Expander IsExpanded="False" HorizontalAlignment="Stretch">
                         <Expander.Header>
-                          <Grid ColumnSpacing="12" Padding="5">
+                          <Grid ColumnSpacing="12" Margin="5">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"/>
                             <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
@@ -128,16 +128,31 @@
                 <ListView x:Name="CleanList" SelectionMode="None" MaxHeight="430">
                   <ListView.ItemTemplate>
                     <DataTemplate>
-                      <Grid Padding="9,7" ColumnSpacing="12">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
-                          <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{ThemeResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
-                          <TextBlock Text="{Binding Risk}" FontSize="10" Foreground="{ThemeResource TextTertiaryBrush}"/>
-                        </StackPanel>
-                        <TextBlock Grid.Column="2" Text="{Binding SizeLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                      </Grid>
+                      <Expander IsExpanded="False" HorizontalAlignment="Stretch">
+                        <Expander.Header>
+                          <Grid ColumnSpacing="12" Margin="5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="{Binding SizeLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                          </Grid>
+                        </Expander.Header>
+                        <ItemsControl ItemsSource="{Binding Items}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Grid Padding="8" ColumnSpacing="12">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                  <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextPrimaryBrush}"/>
+                                  <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{ThemeResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                  <TextBlock Text="{Binding Risk}" FontSize="10" Foreground="{ThemeResource TextTertiaryBrush}"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="{Binding SizeLabel}" FontSize="11" Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </Expander>
                     </DataTemplate>
                   </ListView.ItemTemplate>
                 </ListView>
