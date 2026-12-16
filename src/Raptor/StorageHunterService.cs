@@ -15,6 +15,8 @@ public sealed class StorageEntry
     public bool CanBackup { get; init; }
     public bool IsRecycleBin { get; init; }
     public bool IsWindowsUpdateCache { get; init; }
+    public bool PreserveGameFiles { get; init; }
+    public bool IsRaptorBackup { get; init; }
     public IReadOnlyList<string> PreviewItems { get; init; } = Array.Empty<string>();
     public string Risk { get; init; } = "Review";
     public bool IsSelected { get; set; }
@@ -64,6 +66,19 @@ public sealed class StorageHunterService
 {
     private static readonly string SystemDrive = Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.Windows)) ?? "C:\\";
     private static readonly string[] PersonalFolderNames = ["Downloads", "Desktop", "Documents", "Pictures", "Videos", "Music"];
+    private const string RaptorBackupFolderName = "RAPTOR_Storage_BackUP";
+    private static readonly HashSet<string> ProtectedGameDirectoryNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "My Games", "Saved Games", "Rockstar Games", "Electronic Arts", "EA Games",
+        "Ubisoft", "Ubisoft Game Launcher", "Steam", "SteamLibrary", "Epic Games",
+        "GOG Galaxy", "Battle.net", "Riot Games", "VALORANT", "Minecraft",
+        "XboxGames", "ModifiableWindowsApps", "PlayStation"
+    };
+    private static readonly HashSet<string> ProtectedGameFileExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".exe", ".dll", ".pak", ".pck", ".vpk", ".wad", ".bsp", ".assets",
+        ".assetbundle", ".sav", ".save", ".rom"
+    };
 
     public IReadOnlyList<StorageDrive> GetDestinationDrives()
     {
@@ -97,6 +112,31 @@ public sealed class StorageHunterService
                 var size = GetDirectorySize(path, cancellationToken);
                 if (size > 0)
                     results.Add(new StorageEntry { Name = folderName, Description = "Personal files · Copy to another partition", Path = path, Category = "Personal files", SizeBytes = size, CanBackup = true, PreviewItems = GetPreviewFiles(path, 150, cancellationToken), Risk = "Safe to copy" });
+            }
+
+            var cleanPersonalFolders = new[]
+            {
+                (Path.Combine(userRoot, "Downloads"), "Downloads"),
+                (Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Documents")
+            };
+            foreach (var (path, name) in cleanPersonalFolders.DistinctBy(x => x.Item1, StringComparer.OrdinalIgnoreCase))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (string.IsNullOrWhiteSpace(path) || !IsOnSystemDrive(path) || !Directory.Exists(path) || IsReparsePoint(path)) continue;
+                var size = GetDirectorySize(path, cancellationToken, preserveGameFiles: true);
+                if (size > 0)
+                    results.Add(new StorageEntry
+                    {
+                        Name = name,
+                        Description = "Personal files · game folders and recognized game files are protected",
+                        Path = path,
+                        Category = "Personal files",
+                        SizeBytes = size,
+                        CanClean = true,
+                        PreserveGameFiles = true,
+                        PreviewItems = GetPreviewFiles(path, 150, cancellationToken, preserveGameFiles: true),
+                        Risk = "Permanent deletion · recognized game content is skipped"
+                    });
             }
 
             var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -134,6 +174,27 @@ public sealed class StorageHunterService
             var recycleBinSize = GetRecycleBinSizeBytes();
             if (recycleBinSize > 0)
                 results.Add(new StorageEntry { Name = "Recycle Bin", Description = "Deleted files awaiting permanent removal · empty only after review", Path = "shell:RecycleBinFolder", Category = "Recycle Bin", SizeBytes = recycleBinSize, IsRecycleBin = true, CanClean = true, Risk = "Permanent deletion after confirmation" });
+
+            foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady && (d.DriveType == DriveType.Fixed || d.DriveType == DriveType.Removable)))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var backupPath = Path.Combine(drive.RootDirectory.FullName, RaptorBackupFolderName);
+                if (string.Equals(drive.RootDirectory.FullName, SystemDrive, StringComparison.OrdinalIgnoreCase) ||
+                    !Directory.Exists(backupPath) || IsReparsePoint(backupPath)) continue;
+                var size = GetDirectorySize(backupPath, cancellationToken);
+                if (size > 0)
+                    results.Add(new StorageEntry
+                    {
+                        Name = "Raptor backup · " + drive.RootDirectory.FullName.TrimEnd('\\'),
+                        Description = backupPath + " · delete only after confirming the backup is no longer needed",
+                        Path = backupPath,
+                        Category = "Raptor backups",
+                        SizeBytes = size,
+                        CanClean = true,
+                        IsRaptorBackup = true,
+                        Risk = "Permanent deletion · backup contents"
+                    });
+            }
 
             var updateCache = Path.Combine(windows, "SoftwareDistribution", "Download");
             if (Directory.Exists(updateCache) && !IsReparsePoint(updateCache))
@@ -269,8 +330,24 @@ public sealed class StorageHunterService
             {
                 if (entry.IsRecycleBin) { await EmptyRecycleBinAsync(); result.RemovedBytes += entry.SizeBytes; continue; }
                 if (entry.IsWindowsUpdateCache) { result.RemovedBytes += await WindowsUpdateCacheCleaner.CleanAsync(entry.Path, cancellationToken); continue; }
+                if (entry.IsRaptorBackup)
+                {
+                    if (!IsValidRaptorBackupPath(entry.Path) || !Directory.Exists(entry.Path) || IsReparsePoint(entry.Path))
+                    {
+                        result.Skip(entry.Path, new UnauthorizedAccessException("The path is not a valid Raptor-managed backup folder."));
+                        continue;
+                    }
+                    var backupResult = await Task.Run(() => CleanDirectoryContents(entry.Path, cancellationToken), cancellationToken);
+                    result.RemovedBytes += backupResult.RemovedBytes;
+                    result.SkippedItems += backupResult.SkippedItems;
+                    result.HasAccessDenied |= backupResult.HasAccessDenied;
+                    foreach (var sample in backupResult.FailureSamples) if (result.FailureSamples.Count < 5) result.FailureSamples.Add(sample);
+                    if (backupResult.SkippedItems == 0 && Directory.Exists(entry.Path) && !Directory.EnumerateFileSystemEntries(entry.Path).Any())
+                        Directory.Delete(entry.Path, false);
+                    continue;
+                }
                 if (!IsOnSystemDrive(entry.Path) || !Directory.Exists(entry.Path) || IsReparsePoint(entry.Path)) { result.Skip(entry.Path); continue; }
-                var item = await Task.Run(() => CleanDirectoryContents(entry.Path, cancellationToken), cancellationToken);
+                var item = await Task.Run(() => CleanDirectoryContents(entry.Path, cancellationToken, entry.PreserveGameFiles), cancellationToken);
                 result.RemovedBytes += item.RemovedBytes;
                 result.SkippedItems += item.SkippedItems;
                 result.HasAccessDenied |= item.HasAccessDenied;
@@ -281,16 +358,16 @@ public sealed class StorageHunterService
         return result;
     }
 
-    private static CleanupResult CleanDirectoryContents(string root, CancellationToken token)
+    private static CleanupResult CleanDirectoryContents(string root, CancellationToken token, bool preserveGameFiles = false)
     {
         var acc = new CleanupAccumulator();
-        DeleteDirectoryContentsSafely(root, token, acc);
+        DeleteDirectoryContentsSafely(root, root, token, acc, preserveGameFiles);
         var result = new CleanupResult { RemovedBytes = acc.RemovedBytes, SkippedItems = acc.SkippedItems, HasAccessDenied = acc.HasAccessDenied };
         foreach (var sample in acc.FailureSamples) if (result.FailureSamples.Count < 5) result.FailureSamples.Add(sample);
         return result;
     }
 
-    private static void DeleteDirectoryContentsSafely(string directory, CancellationToken token, CleanupAccumulator result)
+    private static void DeleteDirectoryContentsSafely(string directory, string root, CancellationToken token, CleanupAccumulator result, bool preserveGameFiles)
     {
         token.ThrowIfCancellationRequested();
         string[] directories;
@@ -302,7 +379,8 @@ public sealed class StorageHunterService
             try
             {
                 if (IsReparsePoint(child)) { result.Skip(child); continue; }
-                DeleteDirectoryContentsSafely(child, token, result);
+                if (preserveGameFiles && IsProtectedGameContent(child, root)) continue;
+                DeleteDirectoryContentsSafely(child, root, token, result, preserveGameFiles);
                 // Child failures are already recorded at the file level. Do not add a
                 // misleading "directory is not empty" error for their parent folders.
                 try
@@ -331,6 +409,7 @@ public sealed class StorageHunterService
             {
                 original = File.GetAttributes(file);
                 if ((original & FileAttributes.ReparsePoint) != 0) { result.Skip(file); continue; }
+                if (preserveGameFiles && IsProtectedGameContent(file, root)) continue;
                 var length = new FileInfo(file).Length;
                 if ((original & FileAttributes.ReadOnly) != 0) File.SetAttributes(file, original & ~FileAttributes.ReadOnly);
                 Exception? failure = null;
@@ -417,7 +496,35 @@ public sealed class StorageHunterService
         catch { return true; }
     }
 
-    private static IReadOnlyList<string> GetPreviewFiles(string root, int limit, CancellationToken token)
+    private static bool IsProtectedGameContent(string path, string root)
+    {
+        try
+        {
+            var relative = Path.GetRelativePath(root, path);
+            var segments = relative.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
+            if (segments.Any(segment => ProtectedGameDirectoryNames.Contains(segment))) return true;
+            return ProtectedGameFileExtensions.Contains(Path.GetExtension(path));
+        }
+        catch { return true; }
+    }
+
+    private static bool IsValidRaptorBackupPath(string path)
+    {
+        try
+        {
+            var full = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var root = Path.GetPathRoot(full);
+            if (string.IsNullOrWhiteSpace(root) || string.Equals(root, SystemDrive, StringComparison.OrdinalIgnoreCase)) return false;
+            if (!string.Equals(Path.GetFileName(full), RaptorBackupFolderName, StringComparison.OrdinalIgnoreCase)) return false;
+            var parent = Path.GetDirectoryName(full)?.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            if (!string.Equals(parent, root, StringComparison.OrdinalIgnoreCase)) return false;
+            var drive = new DriveInfo(root);
+            return drive.IsReady && (drive.DriveType == DriveType.Fixed || drive.DriveType == DriveType.Removable);
+        }
+        catch { return false; }
+    }
+
+    private static IReadOnlyList<string> GetPreviewFiles(string root, int limit, CancellationToken token, bool preserveGameFiles = false)
     {
         var items = new List<string>();
         var pending = new Stack<string>();
@@ -434,21 +541,21 @@ public sealed class StorageHunterService
                     try
                     {
                         var extension = Path.GetExtension(file);
-                        if (IsReparsePoint(file) || extension.Equals(".lnk", StringComparison.OrdinalIgnoreCase) || extension.Equals(".url", StringComparison.OrdinalIgnoreCase) || extension.Equals(".website", StringComparison.OrdinalIgnoreCase)) continue;
+                        if (IsReparsePoint(file) || extension.Equals(".lnk", StringComparison.OrdinalIgnoreCase) || extension.Equals(".url", StringComparison.OrdinalIgnoreCase) || extension.Equals(".website", StringComparison.OrdinalIgnoreCase) || (preserveGameFiles && IsProtectedGameContent(file, root))) continue;
                         var relative = Path.GetRelativePath(root, file);
                         items.Add($"{relative}  ·  {StorageEntry.FormatSize(new FileInfo(file).Length)}");
                     }
                     catch { }
                 }
                 foreach (var directory in Directory.EnumerateDirectories(current))
-                    if (!IsReparsePoint(directory)) pending.Push(directory);
+                    if (!IsReparsePoint(directory) && !(preserveGameFiles && IsProtectedGameContent(directory, root))) pending.Push(directory);
             }
             catch { }
         }
         return items;
     }
 
-    private static long GetDirectorySize(string path, CancellationToken token)
+    private static long GetDirectorySize(string path, CancellationToken token, bool preserveGameFiles = false)
     {
         long size = 0;
         var pending = new Stack<string>();
@@ -462,10 +569,10 @@ public sealed class StorageHunterService
                 foreach (var file in Directory.EnumerateFiles(current))
                 {
                     token.ThrowIfCancellationRequested();
-                    try { if (!IsReparsePoint(file)) size += new FileInfo(file).Length; } catch { }
+                    try { if (!IsReparsePoint(file) && !(preserveGameFiles && IsProtectedGameContent(file, path))) size += new FileInfo(file).Length; } catch { }
                 }
                 foreach (var directory in Directory.EnumerateDirectories(current))
-                    if (!IsReparsePoint(directory)) pending.Push(directory);
+                    if (!IsReparsePoint(directory) && !(preserveGameFiles && IsProtectedGameContent(directory, path))) pending.Push(directory);
             }
             catch { /* Access denied and transient folders are skipped. */ }
         }
