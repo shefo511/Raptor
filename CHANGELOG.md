@@ -2,6 +2,25 @@
 
 All notable repository changes are recorded here.
 
+## v0.2.2 — Storage Hunter elevated cleanup
+
+### Added
+- Raptor now requests Windows administrator approval at every launch, so administrative tools run with an elevated token instead of relying on per-action elevation.
+- Windows Update download cache is now a selectable Clean item.
+- Windows Update cache cleanup temporarily stops only the required update services, clears downloaded payloads only, and restores services that were running before cleanup.
+- Cleanup remains scoped to explicitly listed cache locations; locked files remain skipped and are not forcibly unlocked.
+
+### Safety
+- Pagefile.sys and Swapfile.sys remain analysis-only; they are Windows-managed virtual-memory files and must not be deleted directly.
+- Windows.old and recovery/component-store data are not force-deleted.
+- Elevation does not bypass file locks or TrustedInstaller protections; protected content is skipped rather than taking ownership or changing ACLs.
+- Existing backup behavior remains copy-only and SHA-256 verified.
+
+### Verification
+- Windows x64 CI build, startup smoke test, packaging and release publication are pending.
+- Manual Windows 11 UAC, Windows Update cache, temporary-file and backup testing remains required.
+
+
 ## Unreleased — Storage Hunter UI refresh (v0.2.1)
 
 ### Changed
