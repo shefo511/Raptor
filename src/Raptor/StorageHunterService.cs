@@ -61,7 +61,7 @@ public sealed class StorageHunterService
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var path = Path.Combine(userRoot, folderName);
-                if (!IsOnSystemDrive(path) || !Directory.Exists(path)) continue;
+                if (!IsOnSystemDrive(path) || !Directory.Exists(path) || IsReparsePoint(path)) continue;
                 var size = GetDirectorySize(path, cancellationToken);
                 if (size > 0)
                     results.Add(new StorageEntry { Name = folderName, Description = "Personal files · Copy to another partition", Path = path, Category = "Personal files", SizeBytes = size, CanBackup = true, Risk = "Safe to copy" });
@@ -154,7 +154,10 @@ public sealed class StorageHunterService
     {
         Directory.CreateDirectory(destination);
         long copied = 0;
-        foreach (var directory in Directory.EnumerateDirectories(source, "*", SearchOption.TopDirectoryOnly))
+        string[] directories;
+        try { directories = Directory.GetDirectories(source); }
+        catch { return copied; }
+        foreach (var directory in directories)
         {
             token.ThrowIfCancellationRequested();
             if (IsReparsePoint(directory)) continue;
@@ -162,7 +165,10 @@ public sealed class StorageHunterService
             copied += await CopyAndVerifyDirectoryAsync(directory, target, progress, token);
         }
 
-        foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.TopDirectoryOnly))
+        string[] files;
+        try { files = Directory.GetFiles(source); }
+        catch { return copied; }
+        foreach (var file in files)
         {
             token.ThrowIfCancellationRequested();
             var extension = Path.GetExtension(file);
@@ -221,20 +227,35 @@ public sealed class StorageHunterService
     }
 
     private static long CleanDirectoryContents(string root, CancellationToken token)
+        => DeleteDirectoryContentsSafely(root, token);
+
+    private static long DeleteDirectoryContentsSafely(string directory, CancellationToken token)
     {
         long removed = 0;
-        foreach (var directory in Directory.EnumerateDirectories(root, "*", SearchOption.TopDirectoryOnly))
+        string[] directories;
+        try { directories = Directory.GetDirectories(directory); }
+        catch { return 0; }
+
+        foreach (var child in directories)
         {
             token.ThrowIfCancellationRequested();
-            if (IsReparsePoint(directory)) continue;
             try
             {
-                removed += GetDirectorySize(directory, token);
-                Directory.Delete(directory, true);
+                if (IsReparsePoint(child))
+                {
+                    Directory.Delete(child, false);
+                    continue;
+                }
+                removed += DeleteDirectoryContentsSafely(child, token);
+                Directory.Delete(child, false);
             }
-            catch { /* Locked or protected content is skipped. */ }
+            catch { /* Locked, protected, or inaccessible content is skipped. */ }
         }
-        foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.TopDirectoryOnly))
+
+        string[] files;
+        try { files = Directory.GetFiles(directory); }
+        catch { return removed; }
+        foreach (var file in files)
         {
             token.ThrowIfCancellationRequested();
             if (IsReparsePoint(file)) continue;
