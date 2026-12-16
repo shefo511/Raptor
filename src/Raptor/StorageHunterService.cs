@@ -36,7 +36,7 @@ public sealed class StorageHunterService
     public IReadOnlyList<StorageDrive> GetDestinationDrives()
     {
         return DriveInfo.GetDrives()
-            .Where(d => d.IsReady && d.DriveType == DriveType.Fixed &&
+            .Where(d => d.IsReady && (d.DriveType == DriveType.Fixed || d.DriveType == DriveType.Removable) &&
                         !string.Equals(d.RootDirectory.FullName, SystemDrive, StringComparison.OrdinalIgnoreCase))
             .Select(d => new StorageDrive(d.RootDirectory.FullName,
                 $"{d.Name.TrimEnd('\\')}  ·  {StorageEntry.FormatSize(d.AvailableFreeSpace)} free",
@@ -123,7 +123,7 @@ public sealed class StorageHunterService
         var destinationFullPath = Path.GetFullPath(destinationRoot);
         var destinationDriveRoot = Path.GetPathRoot(destinationFullPath) ?? throw new IOException("The backup destination is not a valid drive.");
         var destinationDrive = new DriveInfo(destinationDriveRoot);
-        if (!destinationDrive.IsReady || destinationDrive.DriveType != DriveType.Fixed)
+        if (!destinationDrive.IsReady || (destinationDrive.DriveType != DriveType.Fixed && destinationDrive.DriveType != DriveType.Removable))
             throw new IOException("Choose a ready, fixed local partition for the backup.");
         if (string.Equals(destinationDriveRoot, SystemDrive, StringComparison.OrdinalIgnoreCase))
             throw new IOException("The backup destination must be a partition other than the Windows system drive.");
