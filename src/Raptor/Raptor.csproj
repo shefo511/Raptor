@@ -23,7 +23,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="Assets/Raptor.ico" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Assets/Raptor.ico" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001" />
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
