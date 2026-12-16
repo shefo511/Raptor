@@ -15,6 +15,6 @@ if (args.Length > 0 && args[0].Equals("--uninstall", StringComparison.OrdinalIgn
 }
 
 var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddWindowsService(options => options.ServiceName = "Raptor Privileged Service");
+builder.Services.AddWindowsService(options => options.ServiceName = "RaptorPrivilegedService");
 builder.Services.AddHostedService<PrivilegedPipeWorker>();
 await builder.Build().RunAsync();
