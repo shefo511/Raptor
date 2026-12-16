@@ -2,7 +2,7 @@
 
 All notable repository changes are recorded here.
 
-## Unreleased — Settings and visual refinement
+## Unreleased — Storage Hunter (v0.2.0)\n\n### Added\n- Storage Hunter page replacing Feature 1 placeholder.\n- C: analysis for personal folders, temporary files, selected caches, Windows Update download cache, and system storage files.\n- Copy-only personal-folder backup to another fixed partition under `RAPTOR_Storage_BackUP`, with SHA-256 verification and no automatic deletion of originals.\n- Safe temporary/cache cleanup with explicit confirmation and locked-file skipping.\n- Hibernate enable/disable control using `powercfg`, with per-action elevation and Fast Startup warning.\n- Analysis-only reporting for Pagefile, Swapfile and Windows-managed storage.\n\n### Safety\n- Backup excludes shortcut files and reparse points, checks destination capacity, and never overwrites conflicting backup files.\n- System-managed files are not deleted by the cleaner.\n- CI and runtime validation pending.\n\n## Unreleased — Settings and visual refinement
 
 ### Added
 - Settings categories for Appearance and Updates.
