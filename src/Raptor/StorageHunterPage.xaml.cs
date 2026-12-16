@@ -141,7 +141,7 @@ public sealed partial class StorageHunterPage : Page
     private void SelectAllClean_Checked(object sender, RoutedEventArgs e)
     {
         if (_updatingSelectAll) return;
-        foreach (var entry in _cleanEntries.Where(x => !x.IsRaptorBackup)) entry.IsSelected = true;
+        foreach (var entry in _cleanEntries) entry.IsSelected = !entry.IsRaptorBackup;
         CleanList.ItemsSource = null;
         CleanList.ItemsSource = _cleanGroups;
     }
