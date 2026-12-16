@@ -1,21 +1,39 @@
-<Page x:Class="Raptor.PlaceholderPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="Transparent">
-    <ScrollViewer><Border Padding="42,34" MaxWidth="900" HorizontalAlignment="Left"><StackPanel Spacing="18">
-        <TextBlock x:Name="Eyebrow" Text="RAPTOR WORKSPACE" FontSize="10" CharacterSpacing="200" Foreground="#FF9EABC1"/>
-        <TextBlock x:Name="PageTitle" Text="Feature" FontSize="36" FontWeight="Light" Foreground="#FFF4F6FC"/>
-        <Border Background="#442C3749" BorderBrush="#2EFFFFFF" BorderThickness="1" CornerRadius="22" Padding="26" Margin="0,12,0,0">
-            <StackPanel Spacing="12"><FontIcon Glyph="&#xE946;" FontSize="28" Foreground="#FFB7C8FF"/><TextBlock Text="This space is reserved." FontSize="21" Foreground="White" FontWeight="Light"/><TextBlock Text="The layout is in place. We'll design and implement this section together in its own feature discussion." FontSize="14" Foreground="#FF9BA7B9" TextWrapping="Wrap"/><Border Background="#338BA8FF" CornerRadius="16" Padding="10,5" HorizontalAlignment="Left"><TextBlock Text="NOT IMPLEMENTED YET" FontSize="9" CharacterSpacing="110" Foreground="#FFE3EAFF"/></Border></StackPanel>
-        </Border>
-        <Border x:Name="UpdatePanel" Visibility="Collapsed" Background="#552D3A50" BorderBrush="#35FFFFFF" BorderThickness="1" CornerRadius="22" Padding="26">
-            <StackPanel Spacing="14">
-                <TextBlock Text="SOFTWARE UPDATES" FontSize="10" CharacterSpacing="180" Foreground="#FFB4C2D9"/>
-                <TextBlock Text="Keep Raptor up to date." FontSize="23" FontWeight="Light" Foreground="White"/>
-                <TextBlock Text="Check for new versions and install updates directly. Raptor uses smaller delta packages when available, so you won't need to download the entire app for every update." FontSize="13" Foreground="#FFD0D8E6" TextWrapping="Wrap"/>
-                <TextBlock x:Name="UpdateStatus" Text="You're running Raptor. Check whether a newer version is available." FontSize="13" Foreground="#FFB8C4D8" TextWrapping="Wrap"/>
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                    <Button x:Name="CheckUpdatesButton" Content="Check for updates" Click="CheckForUpdates_Click"/>
-                    <Button x:Name="InstallUpdateButton" Content="Download and install" Click="InstallUpdate_Click" Visibility="Collapsed"/>
+<Page
+    x:Class="Raptor.PlaceholderPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Padding="40,34,40,48" MaxWidth="1000" HorizontalAlignment="Left">
+            <StackPanel Spacing="20">
+                <StackPanel Spacing="6">
+                    <TextBlock x:Name="Eyebrow" Text="RAPTOR WORKSPACE" FontSize="11" CharacterSpacing="150" Foreground="{ThemeResource TextTertiaryBrush}" FontWeight="SemiBold" />
+                    <TextBlock x:Name="PageTitle" Text="Feature" FontSize="34" FontWeight="Light" Foreground="{ThemeResource TextPrimaryBrush}" />
                 </StackPanel>
+                <Border Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="22" Padding="26">
+                    <StackPanel Spacing="12">
+                        <FontIcon Glyph="&#xE946;" FontSize="28" Foreground="{ThemeResource AccentBrush}" />
+                        <TextBlock Text="This space is reserved." FontSize="21" Foreground="{ThemeResource TextPrimaryBrush}" FontWeight="Light" />
+                        <TextBlock Text="The layout is in place. We'll design and implement this section together in its own feature discussion." FontSize="14" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                        <Border Background="{ThemeResource ChipBrush}" CornerRadius="14" Padding="10,5" HorizontalAlignment="Left">
+                            <TextBlock Text="NOT IMPLEMENTED YET" FontSize="9" CharacterSpacing="100" Foreground="{ThemeResource ChipTextBrush}" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="UpdatePanel" Visibility="Collapsed" Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceBorderBrush}" BorderThickness="1" CornerRadius="22" Padding="26">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="SOFTWARE UPDATES" FontSize="10" CharacterSpacing="160" Foreground="{ThemeResource TextTertiaryBrush}" />
+                        <TextBlock Text="Keep Raptor up to date." FontSize="23" FontWeight="Light" Foreground="{ThemeResource TextPrimaryBrush}" />
+                        <TextBlock Text="Check for new versions and install updates directly. Raptor uses smaller delta packages when available, so you won't need to download the entire app for every update." FontSize="13" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="UpdateStatus" Text="You're running Raptor. Check whether a newer version is available." FontSize="13" Foreground="{ThemeResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button x:Name="CheckUpdatesButton" Content="Check for updates" Click="CheckForUpdates_Click" />
+                            <Button x:Name="InstallUpdateButton" Content="Download and install" Click="InstallUpdate_Click" Visibility="Collapsed" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
             </StackPanel>
-        </Border>
-    </StackPanel></Border></ScrollViewer>
+        </Grid>
+    </ScrollViewer>
 </Page>
