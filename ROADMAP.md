@@ -18,7 +18,7 @@ This roadmap tracks agreed project scope. A placeholder is not an implemented fe
 
 | Slot | Status | Scope |
 |---|---|---|
-| Feature 1 — Storage Hunter | v0.2.1 UI refresh in progress | C: storage analysis; expandable personal-folder backup previews; Backup, Options and Clean tabs; expandable cleanup categories with Select All; C:-only Recycle Bin cleanup; Hibernate control. Pagefile/Swapfile, Restore Points, Component Store and Reserved Storage are analysis-only; protected recovery/system data is never bulk-deleted. |
+| Feature 1 — Storage Hunter | v0.2.2 elevated cleanup in progress | C: storage analysis; expandable personal-folder backup previews; Backup, Options and Clean tabs; expandable cleanup categories with Select All; C:-only Recycle Bin cleanup; Hibernate control; administrator-required app launch; service-aware Windows Update download cache cleanup. Pagefile/Swapfile, Windows.old, Restore Points, Component Store and Reserved Storage are analysis-only; protected recovery/system data is never bulk-deleted. |
 | Feature 2 | Placeholder | Not yet defined |
 | Feature 3 | Placeholder | Not yet defined |
 | Feature 4 | Placeholder | Not yet defined |
