@@ -1,5 +1,6 @@
 <Page x:Class="Raptor.SettingsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="Transparent">
-  <Grid Padding="26,22,26,30" ColumnSpacing="22">
+  <Border Padding="26,22,26,30" Background="Transparent">
+   <Grid ColumnSpacing="22">
     <Grid.ColumnDefinitions><ColumnDefinition Width="195" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
     <StackPanel Grid.Column="0" Spacing="12">
       <TextBlock Text="SETTINGS" FontSize="11" CharacterSpacing="150" FontWeight="SemiBold" Foreground="{ThemeResource TextTertiaryBrush}" Margin="10,4" />
@@ -37,5 +38,6 @@
         </StackPanel>
       </Grid>
     </ScrollViewer>
-  </Grid>
+   </Grid>
+  </Border>
 </Page>
