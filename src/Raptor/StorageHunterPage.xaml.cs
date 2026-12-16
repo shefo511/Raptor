@@ -10,6 +10,7 @@ public sealed partial class StorageHunterPage : Page
     private readonly StorageHunterService _service = new();
     private readonly ObservableCollection<StorageEntry> _backupEntries = [];
     private readonly ObservableCollection<StorageEntry> _cleanEntries = [];
+    private readonly ObservableCollection<CleanupGroup> _cleanGroups = [];
     private readonly ObservableCollection<StorageEntry> _optionEntries = [];
     private bool _hibernateEnabled;
     private bool _updatingSelectAll;
@@ -18,7 +19,7 @@ public sealed partial class StorageHunterPage : Page
     {
         InitializeComponent();
         BackupList.ItemsSource = _backupEntries;
-        CleanList.ItemsSource = _cleanEntries;
+        CleanList.ItemsSource = _cleanGroups;
         OptionsList.ItemsSource = _optionEntries;
         LoadDrives();
         RefreshHibernateStatus();
@@ -80,6 +81,7 @@ public sealed partial class StorageHunterPage : Page
         var found = await _service.ScanAsync();
         _backupEntries.Clear();
         _cleanEntries.Clear();
+        _cleanGroups.Clear();
         _optionEntries.Clear();
 
         foreach (var entry in found)
@@ -88,6 +90,9 @@ public sealed partial class StorageHunterPage : Page
             else if (entry.CanClean) _cleanEntries.Add(entry);
             else _optionEntries.Add(entry);
         }
+
+        foreach (var category in _cleanEntries.GroupBy(x => x.Category).OrderBy(g => g.Key))
+            _cleanGroups.Add(new CleanupGroup(category.Key, category.ToList()));
 
         var cleanSize = _cleanEntries.Sum(x => x.SizeBytes);
         ResultsSummary.Text = $"{_backupEntries.Count} backup folders · {_cleanEntries.Count} cleanup items · {_optionEntries.Count} analysis items";
@@ -137,7 +142,7 @@ public sealed partial class StorageHunterPage : Page
         if (_updatingSelectAll) return;
         foreach (var entry in _cleanEntries) entry.IsSelected = true;
         CleanList.ItemsSource = null;
-        CleanList.ItemsSource = _cleanEntries;
+        CleanList.ItemsSource = _cleanGroups;
     }
 
     private void SelectAllClean_Unchecked(object sender, RoutedEventArgs e)
