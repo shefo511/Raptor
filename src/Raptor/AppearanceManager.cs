@@ -93,7 +93,7 @@ public static class AppearanceManager
         resources["AccentBrush"] = new SolidColorBrush(accent);
         resources["AccentSoftBrush"] = new SolidColorBrush(accentSoft);
         resources["AccentBorderBrush"] = new SolidColorBrush(accentBorder);
-        resources["AccentForegroundBrush"] = new SolidColorBrush(Colors.White);
+        resources["AccentForegroundBrush"] = new SolidColorBrush(Color.FromArgb(0xFF, 0xFF, 0xFF, 0xFF));
     }
 
     private static Color ParseColor(string hex)
