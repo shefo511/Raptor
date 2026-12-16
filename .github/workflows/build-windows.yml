@@ -50,6 +50,8 @@ jobs:
             throw "Raptor exited during the startup smoke test with code $($process.ExitCode)."
           }
           Stop-Process -Id $process.Id -Force
+      - name: Publish the LocalSystem privileged service
+        run: dotnet publish src/Raptor.PrivilegedService/Raptor.PrivilegedService.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o InstallerPayload/PrivilegedService
       - name: Read application version
         id: version
         shell: pwsh

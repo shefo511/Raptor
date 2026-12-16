@@ -288,6 +288,17 @@ public sealed class StorageHunterService
             {
                 if (IsReparsePoint(child)) { result.Skip(child); continue; }
                 DeleteDirectoryContentsSafely(child, token, result);
+                // Child failures are already recorded at the file level. Do not add a
+                // misleading "directory is not empty" error for their parent folders.
+                try
+                {
+                    if (Directory.EnumerateFileSystemEntries(child).Any()) continue;
+                }
+                catch
+                {
+                    // The recursive pass already recorded the inaccessible child.
+                    continue;
+                }
                 var attr = File.GetAttributes(child);
                 if ((attr & FileAttributes.ReadOnly) != 0) File.SetAttributes(child, attr & ~FileAttributes.ReadOnly);
                 Directory.Delete(child, false);

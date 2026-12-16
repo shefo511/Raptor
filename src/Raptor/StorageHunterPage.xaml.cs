@@ -177,9 +177,58 @@ public sealed partial class StorageHunterPage : Page
             StatusText.Text = "Cleaning selected locations…";
             var progress = new Progress<string>(message => StatusText.Text = message);
             var removed = await _service.CleanSelectedAsync(selected, progress);
-            StatusText.Text = $"Cleanup finished. {StorageEntry.FormatSize(removed.RemovedBytes)} removed · {removed.SkippedItems} skipped.";
-            var details = removed.FailureSamples.Count == 0 ? "" : "\n\nExamples:\n" + string.Join("\n", removed.FailureSamples);
-            await ShowMessageAsync("Cleanup finished", $"{StorageEntry.FormatSize(removed.RemovedBytes)} removed. {removed.SkippedItems} item(s) could not be removed because they were locked, protected, redirected, or inaccessible.{details}");
+            long systemRemovedBytes = 0;
+            var systemSkippedItems = 0;
+            var systemSamples = new List<string>();
+            string? systemRetryNotice = null;
+
+            if (removed.SkippedItems > 0)
+            {
+                var retryTargets = selected
+                    .Select(GetPrivilegedCleanupTarget)
+                    .Where(target => target is not null)
+                    .Distinct(StringComparer.Ordinal)
+                    .Cast<string>()
+                    .ToList();
+
+                if (retryTargets.Count > 0 &&
+                    await ConfirmAsync("Retry temporary files with SYSTEM privileges?",
+                        "Raptor can make a separate retry through its protected Windows service. This is limited to the selected user/Windows temporary folders. It will not take ownership, change file permissions, force-unlock files, or delete files that are still in use. Continue?") == ContentDialogResult.Primary)
+                {
+                    foreach (var target in retryTargets)
+                    {
+                        try
+                        {
+                            StatusText.Text = $"Retrying {target} with SYSTEM privileges…";
+                            var privileged = await PrivilegedCleanupClient.CleanAsync(target);
+                            if (!privileged.Success)
+                                throw new InvalidOperationException(privileged.Error ?? "The privileged cleanup request failed.");
+                            systemRemovedBytes += privileged.RemovedBytes;
+                            systemSkippedItems += privileged.SkippedItems;
+                            systemSamples.AddRange(privileged.FailureSamples);
+                        }
+                        catch (Exception ex)
+                        {
+                            systemRetryNotice = $"SYSTEM retry unavailable: {ex.Message}. Install or repair Raptor using the latest setup package, then retry.";
+                            break;
+                        }
+                    }
+                }
+            }
+
+            var totalRemoved = removed.RemovedBytes + systemRemovedBytes;
+            StatusText.Text = $"Cleanup finished. {StorageEntry.FormatSize(totalRemoved)} removed.";
+            var details = removed.FailureSamples.Count == 0 ? "" : "\n\nInitial cleanup examples:\n" + string.Join("\n", removed.FailureSamples);
+            if (systemSamples.Count > 0)
+                details += "\n\nSYSTEM retry examples:\n" + string.Join("\n", systemSamples.Take(5));
+            if (!string.IsNullOrWhiteSpace(systemRetryNotice))
+                details += "\n\n" + systemRetryNotice;
+            var summary = $"{StorageEntry.FormatSize(removed.RemovedBytes)} removed during normal cleanup. {removed.SkippedItems} item(s) were skipped in that pass.";
+            if (systemRemovedBytes > 0 || systemSkippedItems > 0)
+                summary += $"\nSYSTEM retry: {StorageEntry.FormatSize(systemRemovedBytes)} additionally removed; {systemSkippedItems} still skipped.";
+            if (!string.IsNullOrWhiteSpace(systemRetryNotice))
+                summary += "\n" + systemRetryNotice;
+            await ShowMessageAsync("Cleanup finished", summary + details);
             await LoadScanResultsAsync();
         }
         catch (Exception ex)
@@ -187,6 +236,21 @@ public sealed partial class StorageHunterPage : Page
             StatusText.Text = $"Cleanup stopped: {ex.Message}";
             await ShowMessageAsync("Cleanup stopped", ex.Message);
         }
+    }
+
+    private static string? GetPrivilegedCleanupTarget(StorageEntry entry)
+    {
+        try
+        {
+            var path = Path.GetFullPath(entry.Path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var userTemp = Path.GetFullPath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "Local", "Temp")).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var windowsTemp = Path.GetFullPath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp"))
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (string.Equals(path, userTemp, StringComparison.OrdinalIgnoreCase)) return "UserTemp";
+            if (string.Equals(path, windowsTemp, StringComparison.OrdinalIgnoreCase)) return "WindowsTemp";
+        }
+        catch { }
+        return null;
     }
 
     private async Task RefreshVirtualMemoryStatusAsync()
