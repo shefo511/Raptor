@@ -1,7 +1,7 @@
 # Raptor — Project State
 
 > Last updated: 2026-12-16  
-> Source of truth: main branch.
+> Source of truth: current feature branch until merged.
 
 ## Project identity
 - Product: Raptor
@@ -31,11 +31,12 @@ Keep these settings aligned for the unpackaged, self-contained WinUI 3 applicati
 
 ## Current application structure
 - Overview
-- Feature 1–4 (placeholders)
+- Storage Hunter (Feature 1; implementation and CI validation in progress)
+- Feature 2–4 (placeholders)
 - Settings: Appearance, Updates
 - About Raptor
 
-Appearance preferences are staged until Apply is pressed and then stored locally. Updates uses Velopack. Placeholder pages remain non-functional.
+Appearance preferences are staged until Apply is pressed and then stored locally. Updates uses Velopack. Storage Hunter scans C:, copies selected personal folders to another fixed partition with SHA-256 verification, cleans selected temporary/cache locations, and controls Hibernate. Remaining feature pages are placeholders.
 
 ## Visual and performance decisions
 - Use Segoe UI Variable Text and Display for clear Windows-native typography.
@@ -46,9 +47,9 @@ Appearance preferences are staged until Apply is pressed and then stored locally
 
 ## Build and release status
 - Latest published release: https://github.com/shefo511/Raptor/releases/tag/v0.1.2
-- Latest verified appearance build: https://github.com/shefo511/Raptor/actions/runs/49850811576
-- Build #72 succeeded: self-contained publish, startup smoke test, Velopack packages, update feed, installer, artifact upload.
-- Next target version: 0.1.3
+- Latest verified main build before Storage Hunter: https://github.com/shefo511/Raptor/actions/runs/49854836608 (Build #76 succeeded).
+- Storage Hunter branch: feature/storage-hunter; version 0.2.0.
+- Feature branch build and startup smoke test are pending; do not claim runtime success until verified.
 
 ## Working rules
 - Treat the repository and current main branch as the source of truth.
