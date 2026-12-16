@@ -21,10 +21,10 @@
                 <NavigationViewItem Content="About Raptor" Tag="about"><NavigationViewItem.Icon><FontIcon Glyph="&#xE946;"/></NavigationViewItem.Icon></NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.Header>
-                <Grid Padding="24,16,24,10"><StackPanel Spacing="2">
+                <Border Padding="24,16,24,10" Background="Transparent"><StackPanel Spacing="2">
                     <TextBlock Text="RAPTOR" FontSize="11" CharacterSpacing="260" FontWeight="SemiBold" Foreground="#FF9EABC1"/>
                     <TextBlock Text="by Shefo Apps" FontSize="11" Foreground="#FF778398"/>
-                </StackPanel></Grid>
+                </StackPanel></Border>
             </NavigationView.Header>
             <NavigationView.Content><Frame x:Name="ContentFrame" IsNavigationStackEnabled="False"/></NavigationView.Content>
         </NavigationView>
