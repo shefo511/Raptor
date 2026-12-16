@@ -2,6 +2,30 @@
 
 All notable repository changes are recorded here.
 
+## v0.2.4 — Privileged cleanup foundation and Storage Hunter polish
+
+### Added
+- Added a dedicated LocalSystem Windows service for narrowly allowlisted privileged operations, exposed only through an administrator-restricted named pipe.
+- Added an explicit second-pass SYSTEM retry for the current user's temporary folder and Windows Temp. The service resolves the caller's profile from its SID and does not accept arbitrary paths or commands.
+- The SYSTEM retry is offered only when the normal cleanup pass identifies an access-denied failure. It is opt-in and does not take ownership, rewrite ACLs, force-unlock files, or remove files that remain in use.
+
+### Added
+- Added an explicit, confirmation-gated option to disable configured paging files through the LocalSystem service. Windows applies the configuration at restart; active `pagefile.sys` is never deleted while running. `swapfile.sys` remains under Windows control.
+
+### Fixed
+- Cleanup no longer emits a redundant parent-directory "not empty" failure after a child file has already been reported as inaccessible.
+- Improved temporary cleanup reporting by keeping the initial pass and SYSTEM retry results separate.
+
+### UI and compatibility
+- Declared Per-Monitor V2 DPI awareness and enabled layout rounding to reduce fractional-scaling blur.
+- Increased small Storage Hunter text sizes for clearer reading.
+- The elevated app bootstraps the service into Program Files, refreshes its protected binary when the bundled service changes, and removes it through the Velopack uninstall hook.
+
+### Verification
+- CI build and startup smoke test are required before this change is considered ready.
+- SYSTEM cleanup and installer/service lifecycle still require manual Windows 11 testing.
+- Current SYSTEM retry scope is intentionally limited to User Temp and Windows Temp; other cache types continue through their existing cleaners.
+
 ## v0.2.3 — Storage Hunter cleanup reliability and virtual memory options
 
 ### Fixed

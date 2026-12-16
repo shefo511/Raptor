@@ -35,15 +35,29 @@ public sealed class CleanupResult
 {
     public long RemovedBytes { get; internal set; }
     public int SkippedItems { get; internal set; }
+    public bool HasAccessDenied { get; internal set; }
     public List<string> FailureSamples { get; } = [];
-    internal void Skip(string path, Exception? error = null) { SkippedItems++; if (FailureSamples.Count < 5) FailureSamples.Add(error is null ? path : $"{path}: {error.Message}"); }
+    internal void Skip(string path, Exception? error = null)
+    {
+        SkippedItems++;
+        if (error is UnauthorizedAccessException || error?.Message.Contains("denied", StringComparison.OrdinalIgnoreCase) == true)
+            HasAccessDenied = true;
+        if (FailureSamples.Count < 5) FailureSamples.Add(error is null ? path : $"{path}: {error.Message}");
+    }
 }
 internal sealed class CleanupAccumulator
 {
     public long RemovedBytes;
     public int SkippedItems;
+    public bool HasAccessDenied;
     public List<string> FailureSamples { get; } = [];
-    public void Skip(string path, Exception? error = null) { SkippedItems++; if (FailureSamples.Count < 5) FailureSamples.Add(error is null ? path : $"{path}: {error.Message}"); }
+    public void Skip(string path, Exception? error = null)
+    {
+        SkippedItems++;
+        if (error is UnauthorizedAccessException || error?.Message.Contains("denied", StringComparison.OrdinalIgnoreCase) == true)
+            HasAccessDenied = true;
+        if (FailureSamples.Count < 5) FailureSamples.Add(error is null ? path : $"{path}: {error.Message}");
+    }
 }
 
 public sealed class StorageHunterService
@@ -259,6 +273,7 @@ public sealed class StorageHunterService
                 var item = await Task.Run(() => CleanDirectoryContents(entry.Path, cancellationToken), cancellationToken);
                 result.RemovedBytes += item.RemovedBytes;
                 result.SkippedItems += item.SkippedItems;
+                result.HasAccessDenied |= item.HasAccessDenied;
                 foreach (var sample in item.FailureSamples) if (result.FailureSamples.Count < 5) result.FailureSamples.Add(sample);
             }
             catch (Exception ex) when (ex is not OperationCanceledException) { result.Skip(entry.Path, ex); }
@@ -270,7 +285,7 @@ public sealed class StorageHunterService
     {
         var acc = new CleanupAccumulator();
         DeleteDirectoryContentsSafely(root, token, acc);
-        var result = new CleanupResult { RemovedBytes = acc.RemovedBytes, SkippedItems = acc.SkippedItems };
+        var result = new CleanupResult { RemovedBytes = acc.RemovedBytes, SkippedItems = acc.SkippedItems, HasAccessDenied = acc.HasAccessDenied };
         foreach (var sample in acc.FailureSamples) if (result.FailureSamples.Count < 5) result.FailureSamples.Add(sample);
         return result;
     }
@@ -288,6 +303,17 @@ public sealed class StorageHunterService
             {
                 if (IsReparsePoint(child)) { result.Skip(child); continue; }
                 DeleteDirectoryContentsSafely(child, token, result);
+                // Child failures are already recorded at the file level. Do not add a
+                // misleading "directory is not empty" error for their parent folders.
+                try
+                {
+                    if (Directory.EnumerateFileSystemEntries(child).Any()) continue;
+                }
+                catch
+                {
+                    // The recursive pass already recorded the inaccessible child.
+                    continue;
+                }
                 var attr = File.GetAttributes(child);
                 if ((attr & FileAttributes.ReadOnly) != 0) File.SetAttributes(child, attr & ~FileAttributes.ReadOnly);
                 Directory.Delete(child, false);

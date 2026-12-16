@@ -53,6 +53,6 @@ Filename: "{#MyAppURL}"; Description: "Open Raptor on GitHub"; Flags: postinstal
 
 [Messages]
 WelcomeLabel1=Welcome to [name] Setup
-WelcomeLabel2=This wizard will install Raptor on your computer.%n%nChoose whether to create a desktop shortcut, then decide what to open when setup is complete.
+WelcomeLabel2=This installer sets up Raptor. Administrator approval is requested when Raptor needs protected Windows operations.
 FinishedHeadingLabel=Raptor is ready!
 FinishedLabel=Raptor has been installed successfully. Choose an action below, then click Finish.

@@ -17,7 +17,18 @@ public static class Program
         try
         {
             // Velopack must run before WinUI initializes so install/update hooks are handled.
-            VelopackApp.Build().Run();
+            VelopackApp.Build()
+                .OnBeforeUninstallFastCallback(_ =>
+                {
+                    try { PrivilegedServiceBootstrap.RemoveInstalledService(); }
+                    catch (Exception uninstallError) { PrivilegedServiceBootstrap.LogFailure(uninstallError); }
+                })
+                .Run();
+
+            // The app already requires an elevated token. Keep the service binary in
+            // Program Files and refresh it only when the bundled payload changes.
+            try { PrivilegedServiceBootstrap.EnsureInstalled(); }
+            catch (Exception serviceError) { PrivilegedServiceBootstrap.LogFailure(serviceError); }
 
             XamlCheckProcessRequirements();
             WinRT.ComWrappersSupport.InitializeComWrappers();
