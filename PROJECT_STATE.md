@@ -10,9 +10,9 @@
 - Purpose: Help users review and manage unnecessary built-in Windows components and defaults.
 
 ## Current phase
-Foundation / v0.1.2 published and verified; v0.1.3 settings, typography, and motion refinement in CI.
+Storage Hunter feature implementation on feature/storage-hunter; v0.2.0 Windows x64 build and runtime validation pending.
 
-Release v0.1.2 contains the setup installer, full/delta Velopack packages, portable ZIP, and update feed. The next version reorganizes Settings into Appearance and Updates categories, adds an explicit Apply action, refines typography, and introduces short event-driven UI animations. No Windows debloating actions have been implemented.
+Release v0.1.2 contains the setup installer, full/delta Velopack packages, portable ZIP, and update feed. The foundation release includes categorized Settings, explicit Apply behavior, refined typography, and short event-driven UI animations. Storage Hunter is the first functional Windows-management feature under implementation.
 
 ## Deployment configuration
 Keep these settings aligned for the unpackaged, self-contained WinUI 3 application:
