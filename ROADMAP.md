@@ -7,14 +7,14 @@ This roadmap tracks agreed project scope. A feature must not be treated as imple
 | Item | Status | Notes |
 |---|---|---|
 | Repository and solution structure | Done | Initial structure exists on `main`. |
-| Windows 11 desktop shell | Implemented; runtime validation pending | Initial WinUI 3 shell compiles and publishes successfully. |
-| Sidebar navigation | Implemented in source; build verified | Overview, four feature placeholders, Settings, About. |
-| Liquid / glass-inspired visual language | Initial implementation; runtime validation pending | Mica and translucent surfaces are present in the foundation. |
-| Windows x64 build | Done | GitHub Actions run #15 completed successfully with self-contained publish. |
-| Verified CI artifact | Done | `Raptor-Windows-x64` artifact was uploaded; this is not yet a public release or installer. |
-| Windows runtime launch test | Not started | Must be checked on Windows before claiming runtime validation. |
-| User-friendly distribution package | Not started | Determine installer or portable package after validating deployment output. |
-| In-app update mechanism | Not started | Future work; no updater exists yet. |
+| Windows 11 desktop shell | Runtime-verified | Windows x64 CI startup smoke test passed on Build #58. |
+| Sidebar navigation | Implemented; startup path verified | Overview, four feature placeholders, Settings, About. |
+| Liquid / glass-inspired visual language | Initial implementation | The shell starts successfully; visual review on a real Windows desktop remains useful. |
+| Windows x64 build | Done | Build #58 completed restore and self-contained publish successfully. |
+| Verified CI artifact | Done | Installer and update packages were uploaded as artifact `Raptor-Windows-x64-Installer-and-Updates`; not yet a public release. |
+| Windows runtime launch test | Done | The published EXE remained running through the 12-second Windows CI smoke test. |
+| User-friendly distribution package | Built in CI; release pending | Custom Inno Setup installer compiled successfully; publish to GitHub Release after merge to `main`. |
+| In-app update mechanism | Implemented in code; end-to-end validation pending | About page uses Velopack; verify against the first public release and a later update. |
 
 ## Feature slots
 

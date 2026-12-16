@@ -1,7 +1,9 @@
 name: Build Raptor
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
+      - "fix/**"
   workflow_dispatch:
 permissions:
   contents: write
@@ -93,7 +95,7 @@ jobs:
             Write-Host "Release $tag will be published."
           }
       - name: Publish Velopack update feed
-        if: steps.release.outputs.publish == 'true'
+        if: github.ref == 'refs/heads/main' && steps.release.outputs.publish == 'true'
         shell: pwsh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -112,6 +114,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Custom Raptor installer compilation failed." }
           if (-not (Test-Path "dist\Raptor-Setup.exe")) { throw "Custom Raptor installer was not generated." }
       - name: Publish custom installer
+        if: github.ref == 'refs/heads/main'
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
