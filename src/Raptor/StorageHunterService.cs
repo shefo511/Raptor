@@ -120,7 +120,20 @@ public sealed class StorageHunterService
         var selected = entries.Where(e => e.CanBackup && e.Category == "Personal files").ToList();
         if (selected.Count == 0) return 0;
 
-        var backupRoot = Path.Combine(destinationRoot, "RAPTOR_Storage_BackUP");
+        var destinationFullPath = Path.GetFullPath(destinationRoot);
+        var destinationDriveRoot = Path.GetPathRoot(destinationFullPath) ?? throw new IOException("The backup destination is not a valid drive.");
+        var destinationDrive = new DriveInfo(destinationDriveRoot);
+        if (!destinationDrive.IsReady || destinationDrive.DriveType != DriveType.Fixed)
+            throw new IOException("Choose a ready, fixed local partition for the backup.");
+        if (string.Equals(destinationDriveRoot, SystemDrive, StringComparison.OrdinalIgnoreCase))
+            throw new IOException("The backup destination must be a partition other than the Windows system drive.");
+
+        var estimatedBytes = selected.Sum(x => x.SizeBytes);
+        const long safetyReserve = 64L * 1024 * 1024;
+        if (destinationDrive.AvailableFreeSpace < estimatedBytes + safetyReserve)
+            throw new IOException($"Not enough free space. Need approximately {StorageEntry.FormatSize(estimatedBytes + safetyReserve)} including a safety reserve.");
+
+        var backupRoot = Path.Combine(destinationFullPath, "RAPTOR_Storage_BackUP");
         Directory.CreateDirectory(backupRoot);
         long copiedBytes = 0;
 
@@ -152,14 +165,30 @@ public sealed class StorageHunterService
         foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.TopDirectoryOnly))
         {
             token.ThrowIfCancellationRequested();
-            if (Path.GetExtension(file).Equals(".lnk", StringComparison.OrdinalIgnoreCase) || IsReparsePoint(file)) continue;
+            var extension = Path.GetExtension(file);
+            if (extension.Equals(".lnk", StringComparison.OrdinalIgnoreCase) ||
+                extension.Equals(".url", StringComparison.OrdinalIgnoreCase) ||
+                extension.Equals(".website", StringComparison.OrdinalIgnoreCase) ||
+                IsReparsePoint(file)) continue;
             var target = Path.Combine(destination, Path.GetFileName(file));
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+
+            var sourceHash = await HashFileAsync(file, token);
+            if (File.Exists(target))
+            {
+                var existingHash = await HashFileAsync(target, token);
+                if (CryptographicOperations.FixedTimeEquals(sourceHash, existingHash))
+                {
+                    copied += new FileInfo(file).Length;
+                    continue;
+                }
+                throw new IOException($"A different file already exists in the backup: {target}. Nothing was overwritten.");
+            }
+
             await using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024, true))
             await using (var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1024 * 1024, true))
                 await input.CopyToAsync(output, token);
 
-            var sourceHash = await HashFileAsync(file, token);
             var targetHash = await HashFileAsync(target, token);
             if (!CryptographicOperations.FixedTimeEquals(sourceHash, targetHash))
             {
