@@ -7,14 +7,14 @@ This roadmap tracks agreed project scope. A feature must not be treated as imple
 | Item | Status | Notes |
 |---|---|---|
 | Repository and solution structure | Done | Initial structure exists on `main`. |
-| Windows 11 desktop shell | Runtime-verified | Windows x64 CI startup smoke test passed on Build #58. |
+| Windows 11 desktop shell | Runtime-verified | Windows x64 CI startup smoke test passed on Build #63. |
 | Sidebar navigation | Implemented; startup path verified | Overview, four feature placeholders, Settings, About. |
 | Liquid / glass-inspired visual language | Initial implementation | The shell starts successfully; visual review on a real Windows desktop remains useful. |
-| Windows x64 build | Done | Build #58 completed restore and self-contained publish successfully. |
-| Verified CI artifact | Done | Installer and update packages were uploaded as artifact `Raptor-Windows-x64-Installer-and-Updates`; not yet a public release. |
+| Windows x64 build | Done | Build #63 completed restore and self-contained publish successfully. |
+| Verified CI artifact | Done | Installer and update packages were uploaded as artifact `Raptor-Windows-x64-Installer-and-Updates`. |
 | Windows runtime launch test | Done | The published EXE remained running through the 12-second Windows CI smoke test. |
-| User-friendly distribution package | Built in CI; release pending | Custom Inno Setup installer compiled successfully; publish to GitHub Release after merge to `main`. |
-| In-app update mechanism | Implemented in code; end-to-end validation pending | About page uses Velopack; verify against the first public release and a later update. |
+| User-friendly distribution package | Published | Custom Inno Setup installer is available in GitHub Release `v0.1.1`. |
+| In-app update mechanism | Implemented in code; end-to-end validation pending | About page uses Velopack; verify the installed-app update flow against a later release. |
 
 ## Feature slots
 
